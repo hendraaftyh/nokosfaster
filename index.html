@@ -48,7 +48,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
 
   <style>
-    :root {
+/* FIX: Tombol Top Up ketutup dock bawah */
+#app {
+  padding-bottom: 120px !important;
+}
+.pb-safe-dock {
+  padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)) !important;
+}  
+:root {
       --nf-bg: #F4F6FB;
       --nf-bg-soft: #EBF0FA;
       --nf-surface: #FFFFFF;
