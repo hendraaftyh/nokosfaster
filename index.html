@@ -1,2306 +1,363 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>NOKOSFASTER — Workspace Nomor Virtual, Sewa & SMS OTP</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #F4F7F9;
-      --bg-subtle: #EAF0F4;
-      --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --text: #0B1220;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-      --border: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --accent: #0A7B5C;
-      --accent-hover: #08634A;
-      --accent-soft: #ECFDF5;
-      --accent-ink: #065F46;
-      --ink-btn: #0B1220;
-      --ink-btn-text: #FFFFFF;
-      --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05);
-      --shadow-md: 0 10px 28px -12px rgba(11, 18, 32, 0.12), 0 2px 6px rgba(11, 18, 32, 0.04);
-      --shadow-lg: 0 24px 48px -18px rgba(11, 18, 32, 0.18);
-    }
-
-    html.dark {
-      color-scheme: dark;
-      --bg: #090D12;
-      --bg-subtle: #0D131B;
-      --surface: #111722;
-      --surface-soft: #17202F;
-      --text: #F4F7FB;
-      --text-secondary: #CBD5E1;
-      --text-muted: #8FA0B6;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --accent: #10B981;
-      --accent-hover: #059669;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --accent-ink: #34D399;
-      --ink-btn: #FFFFFF;
-      --ink-btn-text: #090D12;
-      --shadow-sm: 0 4px 16px -6px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --shadow-md: 0 18px 42px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      --shadow-lg: 0 30px 64px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: clip;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    html.dark body {
-      background-image:
-        radial-gradient(ellipse 72% 42% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
-        radial-gradient(circle at 92% 24%, rgba(6, 182, 212, 0.09), transparent 45%),
-        radial-gradient(circle at 6% 84%, rgba(16, 185, 129, 0.07), transparent 44%);
-      background-repeat: no-repeat;
-    }
-
-    @media (max-width: 1023px) {
-      html { scroll-padding-bottom: 110px; }
-    }
-
-    .clip-x { overflow-x: clip; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      border-radius: 18px;
-    }
-    .card-soft {
-      background-color: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-    .card-hover {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .card-hover:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-    html.dark .card-hover:hover {
-      border-color: rgba(52, 211, 153, 0.34);
-      box-shadow: 0 20px 42px -16px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(16, 185, 129, 0.14);
-    }
-
-    .badge-accent {
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-      border: 1px solid rgba(10, 123, 92, 0.22);
-    }
-    html.dark .badge-accent { border-color: rgba(52, 211, 153, 0.28); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #10B981, #059669);
-      color: #FFFFFF;
-      font-weight: 700;
-      border-radius: 12px;
-      transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.65);
-    }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-primary:active { transform: scale(0.97); }
-
-    .btn-ink {
-      background-color: var(--ink-btn) !important;
-      color: var(--ink-btn-text) !important;
-      border-color: transparent !important;
-      font-weight: 700;
-      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
-    }
-    .btn-ghost {
-      background-color: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
-    }
-    .btn-ghost:hover { border-color: var(--border-strong); }
-
-    .input-field {
-      width: 100%;
-      background-color: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .input-field:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-
-    .hero-accent-text {
-      background: linear-gradient(100deg, #34D399 0%, #2DD4BF 45%, #38BDF8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    html:not(.dark) .hero-accent-text {
-      background: linear-gradient(100deg, #059669 0%, #0D9488 50%, #0284C7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .topbar-surface {
-      background-color: var(--surface);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-    }
-    @supports (background: color-mix(in srgb, white 90%, transparent)) {
-      .topbar-surface { background-color: color-mix(in srgb, var(--surface) 84%, transparent); }
-      html.dark .topbar-surface { background-color: color-mix(in srgb, var(--surface) 78%, transparent); }
-    }
-
-    .dash-hero {
-      background:
-        radial-gradient(circle at 90% 14%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
-        radial-gradient(circle at 8% 100%, rgba(14, 165, 233, 0.12) 0%, transparent 46%),
-        var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-md);
-    }
-    html.dark .dash-hero {
-      background:
-        radial-gradient(circle at 90% 14%, rgba(16, 185, 129, 0.24) 0%, transparent 50%),
-        radial-gradient(circle at 8% 100%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
-        linear-gradient(145deg, #121C29 0%, #0D141E 100%);
-      border-color: rgba(52, 211, 153, 0.24);
-    }
-
-    /* Squircle logo APK HD */
-    .app-logo-tile {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-    .app-logo-tile img {
-      width: 28px;
-      height: 28px;
-      object-fit: contain;
-      display: block;
-    }
-
-    /* Taskbar bawah mobile presisi: 5 kolom + smooth glider pill */
-    .dock-surface {
-      background-color: var(--surface);
-      border-top: 1px solid var(--border);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -8px 24px -12px rgba(11, 18, 32, 0.14);
-      touch-action: manipulation;
-    }
-    html.dark .dock-surface {
-      background: linear-gradient(180deg, rgba(17, 23, 34, 0.98) 0%, #090D12 100%);
-      border-top-color: rgba(52, 211, 153, 0.16);
-      box-shadow: 0 -14px 36px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-    .dock-inner { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 4px; }
-    .dock-track { position: relative; width: 100%; }
-    .dock-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      align-items: stretch;
-      width: 100%;
-    }
-    .dock-glider {
-      position: absolute;
-      top: 0; left: 0; bottom: 0;
-      width: 20%;
-      z-index: 0;
-      pointer-events: none;
-      transform: translate3d(0, 0, 0);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-      will-change: transform;
-    }
-    .dock-glider-bar {
-      position: absolute;
-      top: 0; left: 50%;
-      transform: translateX(-50%);
-      width: 26px; height: 3px;
-      border-radius: 0 0 9999px 9999px;
-      background: linear-gradient(90deg, #10B981, #34D399);
-      box-shadow: 0 2px 12px rgba(16, 185, 129, 0.8);
-    }
-    .dock-glider-pill {
-      position: absolute;
-      top: 9px; left: 50%;
-      transform: translateX(-50%);
-      width: 46px; height: 28px;
-      border-radius: 9999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.22);
-      box-shadow: 0 4px 16px -4px rgba(16, 185, 129, 0.32);
-    }
-    html.dark .dock-glider-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(52, 211, 153, 0.34);
-      box-shadow: 0 0 20px -2px rgba(16, 185, 129, 0.38);
-    }
-    .dock-btn {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 4px;
-      width: 100%;
-      min-width: 0;
-      min-height: 60px;
-      padding: 10px 2px 6px;
-      border-radius: 12px;
-      border: 0; outline: 0;
-      color: var(--text-muted);
-      background: transparent;
-      cursor: pointer;
-      user-select: none;
-      overflow: visible;
-      transition: color 0.22s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .dock-btn:active { transform: scale(0.92); }
-    .dock-icon {
-      display: flex; align-items: center; justify-content: center;
-      width: 46px; height: 26px; border-radius: 9999px;
-      flex-shrink: 0;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
-    }
-    .dock-label {
-      display: block;
-      font-size: 10.5px;
-      line-height: 1.3;
-      font-weight: 500;
-      text-align: center;
-      white-space: nowrap;
-      overflow: visible;
-    }
-    .dock-btn-active { color: var(--accent-ink); }
-    .dock-btn-active .dock-icon { color: var(--accent); transform: translateY(-0.5px); }
-    html.dark .dock-btn-active .dock-icon {
-      color: var(--accent-ink);
-      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45));
-    }
-    .dock-btn-active .dock-label { font-weight: 700; color: var(--accent-ink); }
-
-    @keyframes dockIconPop {
-      0% { transform: scale(0.82) translateY(2px); }
-      48% { transform: scale(1.16) translateY(-2.5px); }
-      78% { transform: scale(0.96) translateY(0.5px); }
-      100% { transform: scale(1) translateY(-0.5px); }
-    }
-    @keyframes dockRipple {
-      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.6; }
-      100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
-    }
-    .dock-btn-pop .dock-icon { animation: dockIconPop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-    .dock-btn-pop::after {
-      content: "";
-      position: absolute;
-      top: 23px; left: 50%;
-      width: 34px; height: 34px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.44) 0%, rgba(16, 185, 129, 0) 72%);
-      pointer-events: none;
-      animation: dockRipple 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Sidebar desktop & drawer */
-    .nav-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
-    }
-    .nav-item:hover { background: var(--surface-soft); color: var(--text); transform: translateX(2px); }
-    .nav-item-active {
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-      border-color: rgba(16, 185, 129, 0.28);
-    }
-    .nav-item-active::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 50%;
-      transform: translateY(-50%);
-      width: 3px; height: 18px;
-      border-radius: 0 9999px 9999px 0;
-      background: linear-gradient(180deg, #10B981, #34D399);
-    }
-
-    @keyframes viewEnter {
-      from { opacity: 0; transform: translateY(10px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .view-enter { animation: viewEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    @keyframes drawerIn {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(0); }
-    }
-    .drawer-in { animation: drawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    /* Animasi Hero Roket Terbang */
-    @keyframes rocketSoar {
-      0%, 100% { transform: translate(0, 0) rotate(-32deg); }
-      50% { transform: translate(8px, -12px) rotate(-30deg); }
-    }
-    @keyframes flameFlicker {
-      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.92; }
-      50% { transform: scaleY(1.28) scaleX(0.9); opacity: 1; }
-    }
-    @keyframes puffRise {
-      0% { transform: translate(0, 0) scale(0.6); opacity: 0.55; }
-      100% { transform: translate(-24px, 28px) scale(1.8); opacity: 0; }
-    }
-    @keyframes starTwinkle {
-      0%, 100% { opacity: 0.2; transform: scale(0.8); }
-      50% { opacity: 0.95; transform: scale(1.2); }
-    }
-    @keyframes flybyDiag {
-      0% { transform: translate(-120px, 140px) rotate(40deg); opacity: 0; }
-      15% { opacity: 0.55; }
-      85% { opacity: 0.55; }
-      100% { transform: translate(420px, -240px) rotate(40deg); opacity: 0; }
-    }
-    @keyframes orbitDash {
-      to { stroke-dashoffset: -120; }
-    }
-    .anim-rocket-soar { animation: rocketSoar 4.4s ease-in-out infinite; transform-origin: center; }
-    .anim-flame { animation: flameFlicker 0.32s ease-in-out infinite; transform-origin: top center; }
-    .anim-puff-1 { animation: puffRise 2.1s ease-out infinite; }
-    .anim-puff-2 { animation: puffRise 2.1s ease-out 0.7s infinite; }
-    .anim-puff-3 { animation: puffRise 2.1s ease-out 1.4s infinite; }
-    .anim-star-1 { animation: starTwinkle 2.6s ease-in-out infinite; }
-    .anim-star-2 { animation: starTwinkle 3.2s ease-in-out 0.8s infinite; }
-    .anim-star-3 { animation: starTwinkle 2.9s ease-in-out 1.5s infinite; }
-    .anim-orbit { stroke-dasharray: 8 10; animation: orbitDash 8s linear infinite; }
-
-    /* Typing dots FasBot */
-    @keyframes typingBounce {
-      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-      30% { transform: translateY(-4px); opacity: 1; }
-    }
-    .typing-dot {
-      width: 6px; height: 6px; border-radius: 9999px;
-      background-color: var(--accent);
-      display: inline-block;
-      animation: typingBounce 1.2s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
-
-    /* Radar live pulse */
-    @keyframes radarPing {
-      0% { transform: scale(1); opacity: 0.8; }
-      100% { transform: scale(2.4); opacity: 0; }
-    }
-    .radar-dot::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background: currentColor;
-      animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NOKOSFASTER — Verifikasi OTP Lebih Cepat, Aman & Instan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;background:#070B09;color:#fff;overflow-x:hidden}
+a{color:#10B981;text-decoration:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}50%{box-shadow:0 0 0 7px rgba(16,185,129,0)}}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.anim1{animation:fadeUp .45s ease both}.anim2{animation:fadeUp .55s .08s ease both}.anim3{animation:fadeUp .65s .16s ease both}.anim4{animation:fadeUp .75s .24s ease both}.anim5{animation:fadeUp .85s .32s ease both}
+.chat-msg{animation:fadeUp .3s ease both}
+.typing-dot{width:7px;height:7px;background:#10B981;border-radius:50%;display:inline-block;animation:typingDot 1s infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}.typing-dot:nth-child(3){animation-delay:.3s}
+.dot{width:8px;height:8px;background:#10B981;border-radius:50%;display:inline-block;animation:pulseDot 1.8s infinite}
+.card{background:#111816;border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:.25s}
+.card:hover{transform:translateY(-2px);border-color:rgba(16,185,129,.35)}
+.btn-green{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:700;border-radius:12px;border:none;cursor:pointer;transition:.2s;box-shadow:0 8px 20px rgba(16,185,129,.28)}
+.btn-green:hover{transform:translateY(-1px)}
+.btn-dark{background:#1A2420;color:#fff;font-weight:700;border-radius:12px;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.btn-dark:hover{border-color:#10B981}
+.input{background:#0F1512;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px;color:#fff;width:100%;outline:none;font-size:14px}
+.input:focus{border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.input::placeholder{color:#6B7A72}
+.hidden{display:none!important}
+.tab{font-size:11px;text-align:center;color:#8A9A92;background:none;border:none;cursor:pointer;line-height:1.4;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab.active{color:#10B981}
+.tab.active svg{stroke:#10B981}
+.chip{font-size:11px;padding:8px 13px;border-radius:99px;background:#1A2420;color:#A8B8AE;cursor:pointer;border:none;white-space:nowrap}
+.chip.active{background:#fff;color:#000;font-weight:700}
+.app-card{background:#121B17;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s}
+.app-card:hover{border-color:#10B981;transform:translateY(-2px)}
+.app-logo{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#fff;flex-shrink:0}
+.flag{width:30px;height:20px;border-radius:4px;object-fit:cover;flex-shrink:0}
+.auth-tab{flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:13px}
+.logo-box{width:36px;height:36px;background:linear-gradient(135deg,#10B981,#059669,#065F46);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;box-shadow:0 4px 16px rgba(16,185,129,.4),inset 0 1px 0 rgba(255,255,255,.3);flex-shrink:0}
+.icon-box{width:38px;height:38px;background:rgba(16,185,129,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* ROKET - KELIATAN, DI BELAKANG, TRANSPARAN 18% + GLOW, GAK NUTUPIN TULISAN */
+.landing-bg{position:relative;overflow:hidden;background:linear-gradient(180deg,#0A1510 0%,#070B09 55%,#070B09 100%)}
+.rocket-bg{position:absolute;top:0;right:-40px;width:300px;height:100%;pointer-events:none;z-index:0;opacity:.22;animation:floatSlow 5s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(16,185,129,.5))}
+.rocket-bg svg{width:100%;height:100%}
+.landing-content{position:relative;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:#8A9A92}
+.eye-btn:hover{color:#fff}
+.side-btn{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:none;color:#fff;padding:11px 12px;border-radius:10px;font-size:13px;cursor:pointer;width:100%}
+.side-btn:hover{background:rgba(255,255,255,.06)}
+.side-btn.active{background:#10B981}
+::-webkit-scrollbar{display:none}
+</style>
 </head>
-<body class="min-h-screen antialiased">
-  <div id="app" class="min-h-screen clip-x"></div>
-
-  <!-- Taskbar Bawah Mobile diletakkan langsung di body agar bebas clipping -->
-  <nav id="mobile-dock" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 dock-surface empty:hidden" aria-label="Navigasi bawah"></nav>
-
-  <!-- Container Drawer, Modal, dan Toast -->
-  <div id="drawer-root"></div>
-  <div id="modal-root"></div>
-  <div id="toast-root" class="fixed top-4 right-4 z-[140] flex flex-col gap-2 pointer-events-none max-w-[92vw] sm:max-w-sm"></div>
-
-  <script type="module">
-    // =========================================================================
-    // 1. KONFIGURASI & DATA UTAMA
-    // =========================================================================
-    const APP_CONFIG = {
-      BRAND: "NOKOSFASTER",
-      DOMAIN: "nokosfaster.my.id",
-      ADMIN_EMAIL: "pekingcing@gmail.com",
-      DANA_NUMBER: "085722013737",
-      DANA_NAME: "NOKOSFASTER OFFICIAL",
-      WA_NUMBER: "6285722013737",
-      TG_USERNAME: "NOKOSFASTER",
-      MIN_DEPOSIT: 10000,
-      REFUND_MINUTES: 20,
-      GOOGLE_CLIENT_ID: "1053115176525-g4aicooqh1rtq6fc74i2nugja3r7o5tq.apps.googleusercontent.com",
-      PROVIDER_API_URL: "",
-      PROVIDER_API_KEY: "",
-    };
-
-    const PRESET_DEPOSITS = [10000, 20000, 50000, 100000, 300000, 500000];
-
-    const CATEGORIES = ["Semua", "Pesan", "Belanja", "Sosmed", "Keuangan", "Transport", "Akun", "AI", "Hiburan"];
-
-    const SERVERS = [
-      { id: "S1", name: "Garuda Fast", mult: 1.0, rate: 95, speed: "95ms", stars: 5, stockMult: 1.0 },
-      { id: "S2", name: "Kilat Global", mult: 0.95, rate: 91, speed: "120ms", stars: 5, stockMult: 1.1 },
-      { id: "S3", name: "Nusantara Direct", mult: 1.05, rate: 96, speed: "85ms", stars: 5, stockMult: 0.9 },
-      { id: "S4", name: "Orbit Multi", mult: 0.9, rate: 87, speed: "155ms", stars: 4, stockMult: 1.25 },
-      { id: "S5", name: "Vortex Hemat", mult: 0.85, rate: 82, speed: "190ms", stars: 4, stockMult: 1.4 },
-      { id: "S6", name: "Aurora Prime", mult: 1.12, rate: 97, speed: "78ms", stars: 5, stockMult: 0.85 },
-      { id: "S7", name: "Metro Relay", mult: 0.98, rate: 92, speed: "110ms", stars: 4, stockMult: 1.05 },
-      { id: "S8", name: "Apex Carrier", mult: 1.08, rate: 94, speed: "92ms", stars: 5, stockMult: 0.95 },
-      { id: "S9", name: "Pulse Lite", mult: 0.88, rate: 84, speed: "175ms", stars: 4, stockMult: 1.3 },
-      { id: "S10", name: "Zenith Max", mult: 1.15, rate: 98, speed: "70ms", stars: 5, stockMult: 0.8 },
-    ];
-
-    const COUNTRIES = [
-      { code: "ID", name: "Indonesia", dial: "+62", mult: 1.0, stockBase: 1240 },
-      { code: "US", name: "Amerika Serikat", dial: "+1", mult: 1.35, stockBase: 980 },
-      { code: "GB", name: "Inggris", dial: "+44", mult: 1.4, stockBase: 720 },
-      { code: "SG", name: "Singapura", dial: "+65", mult: 1.25, stockBase: 640 },
-      { code: "MY", name: "Malaysia", dial: "+60", mult: 1.1, stockBase: 890 },
-      { code: "PH", name: "Filipina", dial: "+63", mult: 1.05, stockBase: 760 },
-      { code: "TH", name: "Thailand", dial: "+66", mult: 1.12, stockBase: 540 },
-      { code: "VN", name: "Vietnam", dial: "+84", mult: 0.98, stockBase: 810 },
-      { code: "IN", name: "India", dial: "+91", mult: 0.92, stockBase: 1450 },
-      { code: "JP", name: "Jepang", dial: "+81", mult: 1.65, stockBase: 320 },
-      { code: "KR", name: "Korea Selatan", dial: "+82", mult: 1.55, stockBase: 380 },
-      { code: "AU", name: "Australia", dial: "+61", mult: 1.45, stockBase: 410 },
-      { code: "DE", name: "Jerman", dial: "+49", mult: 1.42, stockBase: 490 },
-      { code: "FR", name: "Prancis", dial: "+33", mult: 1.38, stockBase: 460 },
-      { code: "NL", name: "Belanda", dial: "+31", mult: 1.4, stockBase: 370 },
-      { code: "BR", name: "Brasil", dial: "+55", mult: 1.08, stockBase: 690 },
-      { code: "RU", name: "Rusia", dial: "+7", mult: 0.95, stockBase: 1120 },
-      { code: "TR", name: "Turki", dial: "+90", mult: 1.02, stockBase: 620 },
-    ];
-
-    const SERVICES = [
-      { id: "wa", name: "WhatsApp", cat: "Pesan", price: 1850, domain: "whatsapp.com", slug: "whatsapp", color: "#25D366" },
-      { id: "tg", name: "Telegram", cat: "Pesan", price: 1650, domain: "telegram.org", slug: "telegram", color: "#26A5E4" },
-      { id: "line", name: "LINE", cat: "Pesan", price: 1500, domain: "line.me", slug: "line", color: "#00C300" },
-      { id: "viber", name: "Viber", cat: "Pesan", price: 1400, domain: "viber.com", slug: "viber", color: "#7360F2" },
-      { id: "wechat", name: "WeChat", cat: "Pesan", price: 2100, domain: "wechat.com", slug: "wechat", color: "#07C160" },
-      { id: "signal", name: "Signal", cat: "Pesan", price: 1600, domain: "signal.org", slug: "signal", color: "#3A76F0" },
-      { id: "shopee", name: "Shopee", cat: "Belanja", price: 1450, domain: "shopee.co.id", slug: "shopee", color: "#EE4D2D" },
-      { id: "tokopedia", name: "Tokopedia", cat: "Belanja", price: 1550, domain: "tokopedia.com", slug: "tokopedia", color: "#42B549" },
-      { id: "lazada", name: "Lazada", cat: "Belanja", price: 1400, domain: "lazada.co.id", slug: "lazada", color: "#0F146D" },
-      { id: "bukalapak", name: "Bukalapak", cat: "Belanja", price: 1350, domain: "bukalapak.com", slug: "bukalapak", color: "#E31E52" },
-      { id: "blibli", name: "Blibli", cat: "Belanja", price: 1450, domain: "blibli.com", slug: "blibli", color: "#0095DA" },
-      { id: "indomaret", name: "Indomaret / Klik", cat: "Belanja", price: 1300, domain: "klikindomaret.com", slug: "indomaret", color: "#006CB7" },
-      { id: "alfagift", name: "Alfagift", cat: "Belanja", price: 1300, domain: "alfagift.id", slug: "alfagift", color: "#ED1C24" },
-      { id: "amazon", name: "Amazon", cat: "Belanja", price: 1950, domain: "amazon.com", slug: "amazon", color: "#FF9900" },
-      { id: "ig", name: "Instagram", cat: "Sosmed", price: 1500, domain: "instagram.com", slug: "instagram", color: "#E4405F" },
-      { id: "tiktok", name: "TikTok", cat: "Sosmed", price: 1600, domain: "tiktok.com", slug: "tiktok", color: "#000000" },
-      { id: "fb", name: "Facebook", cat: "Sosmed", price: 1450, domain: "facebook.com", slug: "facebook", color: "#1877F2" },
-      { id: "x", name: "X / Twitter", cat: "Sosmed", price: 1550, domain: "x.com", slug: "x", color: "#0F1419" },
-      { id: "threads", name: "Threads", cat: "Sosmed", price: 1400, domain: "threads.com", slug: "threads", color: "#000000" },
-      { id: "snap", name: "Snapchat", cat: "Sosmed", price: 1500, domain: "snapchat.com", slug: "snapchat", color: "#FFFC00" },
-      { id: "discord", name: "Discord", cat: "Sosmed", price: 1650, domain: "discord.com", slug: "discord", color: "#5865F2" },
-      { id: "reddit", name: "Reddit", cat: "Sosmed", price: 1350, domain: "reddit.com", slug: "reddit", color: "#FF4500" },
-      { id: "dana", name: "DANA", cat: "Keuangan", price: 2200, domain: "dana.id", slug: "dana", color: "#108EE9" },
-      { id: "ovo", name: "OVO", cat: "Keuangan", price: 2100, domain: "ovo.id", slug: "ovo", color: "#4C3494" },
-      { id: "gopay", name: "GoPay", cat: "Keuangan", price: 2150, domain: "gopay.co.id", slug: "gopay", color: "#00AED6" },
-      { id: "shopeepay", name: "ShopeePay", cat: "Keuangan", price: 2050, domain: "shopeepay.co.id", slug: "shopeepay", color: "#EE4D2D" },
-      { id: "linkaja", name: "LinkAja", cat: "Keuangan", price: 1900, domain: "linkaja.id", slug: "linkaja", color: "#E82529" },
-      { id: "paypal", name: "PayPal", cat: "Keuangan", price: 2500, domain: "paypal.com", slug: "paypal", color: "#003087" },
-      { id: "gojek", name: "Gojek", cat: "Transport", price: 1750, domain: "gojek.com", slug: "gojek", color: "#00AA13" },
-      { id: "grab", name: "Grab", cat: "Transport", price: 1800, domain: "grab.com", slug: "grab", color: "#00B14F" },
-      { id: "maxim", name: "Maxim", cat: "Transport", price: 1450, domain: "id.taximaxim.com", slug: "maxim", color: "#FFCC00" },
-      { id: "traveloka", name: "Traveloka", cat: "Transport", price: 1600, domain: "traveloka.com", slug: "traveloka", color: "#0194F3" },
-      { id: "google", name: "Google", cat: "Akun", price: 1700, domain: "google.com", slug: "google", color: "#4285F4" },
-      { id: "yahoo", name: "Yahoo", cat: "Akun", price: 1350, domain: "yahoo.com", slug: "yahoo", color: "#6001D2" },
-      { id: "microsoft", name: "Microsoft", cat: "Akun", price: 1600, domain: "microsoft.com", slug: "microsoft", color: "#00A4EF" },
-      { id: "apple", name: "Apple ID", cat: "Akun", price: 2300, domain: "apple.com", slug: "apple", color: "#111111" },
-      { id: "canva", name: "Canva", cat: "Akun", price: 1500, domain: "canva.com", slug: "canva", color: "#00C4CC" },
-      { id: "openai", name: "ChatGPT / OpenAI", cat: "AI", price: 2400, domain: "chatgpt.com", slug: "openai", color: "#10A37F" },
-      { id: "claude", name: "Claude AI", cat: "AI", price: 2600, domain: "claude.ai", slug: "anthropic", color: "#D97757" },
-      { id: "perplexity", name: "Perplexity", cat: "AI", price: 2100, domain: "perplexity.ai", slug: "perplexity", color: "#20808D" },
-      { id: "netflix", name: "Netflix", cat: "Hiburan", price: 1950, domain: "netflix.com", slug: "netflix", color: "#E50914" },
-      { id: "spotify", name: "Spotify", cat: "Hiburan", price: 1600, domain: "spotify.com", slug: "spotify", color: "#1DB954" },
-      { id: "steam", name: "Steam", cat: "Hiburan", price: 1850, domain: "steampowered.com", slug: "steam", color: "#171A21" },
-      { id: "roblox", name: "Roblox", cat: "Hiburan", price: 1650, domain: "roblox.com", slug: "roblox", color: "#000000" },
-    ];
-
-    // =========================================================================
-    // 2. STATE APLIKASI (ui)
-    // =========================================================================
-    const nowTime = () => new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-    const ui = {
-      dark: true,
-      viewMode: "landing",
-      authTab: "login",
-      route: "dashboard",
-      animateRoute: false,
-      user: null,
-      slideIdx: 0,
-      showAllServices: false,
-      servicePickerOpen: true,
-      countryPickerOpen: true,
-      selectedService: null,
-      selectedCountry: null,
-      selectedServer: "S1",
-      serviceCat: "Semua",
-      serviceSearch: "",
-      countrySearch: "",
-      countrySort: "name",
-      serverSort: "price",
-      payMethod: "QRIS",
-      topupAmount: 10000,
-      historyTab: "sms",
-      adminTab: "overview",
-      apiKey: "nf_live_demo92837465",
-      orders: [],
-      rentals: [],
-      emails: [],
-      topups: [],
-      usersList: [
-        { name: "Admin Pekingcing", email: "pekingcing@gmail.com", password: "", balance: 0, isAdmin: true },
-        { name: "Budi Santoso", email: "budi@example.com", password: "", balance: 25000, isAdmin: false },
-      ],
-      botTyping: false,
-      chatMessages: [
-        { from: "bot", text: "Halo! Saya FasBot, asisten otomatis NOKOSFASTER. Ada yang bisa saya bantu hari ini?", time: nowTime() },
-      ],
-    };
-
-    // =========================================================================
-    // 3. HELPER UMUM
-    // =========================================================================
-    const esc = (str = "") => String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-
-    const rp = (n = 0) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-
-    const isAdminEmail = (email = "") => String(email).trim().toLowerCase() === APP_CONFIG.ADMIN_EMAIL.toLowerCase();
-
-    const waUrl = (text = "Halo Admin NOKOSFASTER, saya butuh bantuan.") =>
-      `https://wa.me/${APP_CONFIG.WA_NUMBER}?text=${encodeURIComponent(text)}`;
-
-    const tgUrl = () => `https://t.me/${APP_CONFIG.TG_USERNAME}`;
-
-    const refreshIcons = () => {
-      try { if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons(); } catch {}
-    };
-
-    const getCountryFlag = (code = "ID") => {
-      const c = String(code || "ID").toLowerCase();
-      return `<img src="https://flagcdn.com/w40/${c}.png" alt="${esc(code)}" class="w-7 h-5 rounded object-cover shrink-0 border border-white/10" loading="lazy" />`;
-    };
-
-    const getServiceLogo = (svc, sizeClass = "w-10 h-10") => {
-      if (!svc) return "";
-      const initials = esc((svc.name || "A").slice(0, 2).toUpperCase());
-      const bg = esc(svc.color || "#10B981");
-      const textCol = ["#FFFC00", "#FFCC00"].includes(String(svc.color || "").toUpperCase()) ? "#111827" : "#FFFFFF";
-      const s2Url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(svc.domain || "")}&sz=128`;
-      return `
-        <div class="app-logo-tile ${sizeClass}">
-          <img src="${s2Url}" alt="${esc(svc.name)}" loading="lazy"
-               onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" />
-          <span style="display:none;background:${bg};color:${textCol}" class="w-full h-full items-center justify-center text-[11px] font-black">${initials}</span>
-        </div>`;
-    };
-
-    const calcPrice = (svc, country, srv) =>
-      Math.max(500, Math.round(((svc?.price || 1500) * (country?.mult || 1) * (srv?.mult || 1)) / 50) * 50);
-
-    const calcStock = (svc, country, srv) =>
-      Math.max(12, Math.round((country?.stockBase || 300) * (srv?.stockMult || 1) * 0.45));
-
-    // =========================================================================
-    // 13. PANEL ADMIN (PEKINGCING@GMAIL.COM) — FITUR LENGKAP
-    // =========================================================================
-    const renderAdmin = () => {
-      const pendingTopups = ui.topups.filter((t) => t.status !== "Berhasil" && t.status !== "Ditolak");
-      const totalOmzet = ui.topups.filter((t) => t.status === "Berhasil").reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const adminTabs = [
-        ["overview", "Ringkasan"],
-        ["topups", `Verifikasi Top Up (${pendingTopups.length})`],
-        ["orders", `Kelola Order (${ui.orders.length})`],
-        ["users", `Pengguna (${ui.usersList.length})`],
-        ["catalog", "Katalog & Server"],
-        ["broadcast", "Broadcast"],
-        ["settings", "Pengaturan & Rules"],
-      ];
-
-      let body = "";
-      if (ui.adminTab === "settings") {
-        body = `
-          <div class="card p-5 space-y-4">
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-bold mb-1">Nomor DANA</label><input value="${APP_CONFIG.DANA_NUMBER}" onchange="NF.updateConfig('DANA_NUMBER',this.value)" class="input-field" /></div>
-              <div><label class="block text-xs font-bold mb-1">Nama DANA</label><input value="${APP_CONFIG.DANA_NAME}" onchange="NF.updateConfig('DANA_NAME',this.value)" class="input-field" /></div>
-              <div><label class="block text-xs font-bold mb-1">WhatsApp Admin</label><input value="${APP_CONFIG.WA_NUMBER}" onchange="NF.updateConfig('WA_NUMBER',this.value)" class="input-field" /></div>
-              <div><label class="block text-xs font-bold mb-1">Telegram CS</label><input value="${APP_CONFIG.TG_USERNAME}" onchange="NF.updateConfig('TG_USERNAME',this.value)" class="input-field" /></div>
-              <div><label class="block text-xs font-bold mb-1">Minimal Deposit (Rp)</label><input type="number" value="${APP_CONFIG.MIN_DEPOSIT}" onchange="NF.updateConfig('MIN_DEPOSIT', Number(this.value) || 10000)" class="input-field" /></div>
-              <div><label class="block text-xs font-bold mb-1">Waktu Auto-Refund (Menit)</label><input type="number" value="${APP_CONFIG.REFUND_MINUTES}" onchange="NF.updateConfig('REFUND_MINUTES', Number(this.value) || 20)" class="input-field" /></div>
-              <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">Google OAuth Client ID (Login Google Otomatis)</label><input value="${esc(APP_CONFIG.GOOGLE_CLIENT_ID)}" placeholder="xxxx-xxxx.apps.googleusercontent.com" onchange="NF.updateConfig('GOOGLE_CLIENT_ID',this.value)" class="input-field font-mono text-xs" /></div>
-              <div><label class="block text-xs font-bold mb-1">Base URL Provider API (Otomatis)</label><input value="${esc(APP_CONFIG.PROVIDER_API_URL)}" placeholder="https://api.provider-otp.com/v1" onchange="NF.updateConfig('PROVIDER_API_URL',this.value)" class="input-field font-mono text-xs" /></div>
-              <div><label class="block text-xs font-bold mb-1">API Key Provider</label><input type="password" value="${esc(APP_CONFIG.PROVIDER_API_KEY)}" placeholder="Tempel API Key dari web supplier" onchange="NF.updateConfig('PROVIDER_API_KEY',this.value)" class="input-field font-mono text-xs" /></div>
-            </div>
-            <div class="pt-3 border-t border-[var(--border)]">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold">Template firestore.rules</span>
-                <button type="button" onclick="NF.copyRules()" class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-bold">Salin Rules</button>
-              </div>
-              <pre class="p-3 rounded-xl bg-[#090D12] text-[10.5px] font-mono text-emerald-300 overflow-x-auto">${esc(getFirestoreRules())}</pre>
-            </div>
-          </div>`;
-      } else if (ui.adminTab === "topups") {
-        body = `
-          <div class="card p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-bold text-sm">Antrean & Riwayat Top Up</div>
-              ${pendingTopups.length > 0 ? `<button type="button" onclick="NF.approveAllTopups()" class="px-3 py-1.5 rounded-lg btn-primary text-xs">Setujui Semua (${pendingTopups.length})</button>` : ""}
-            </div>
-            ${ui.topups.length === 0 ? `<div class="text-xs text-[var(--text-muted)] py-4 text-center">Belum ada antrean top up.</div>` :
-              ui.topups.map((t, idx) => `
-                <div class="card-soft p-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div class="font-bold text-sm">${esc(t.method)} • ${rp(t.amount)}</div>
-                    <div class="text-[11px] text-[var(--text-muted)]">${esc(t.status)} • ${esc(t.time)}</div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${t.status === "Berhasil"
-                      ? `<span class="px-2.5 py-1 rounded-lg badge-accent text-xs font-bold">Lunas</span>`
-                      : t.status === "Ditolak"
-                        ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">Ditolak</span>`
-                        : `<button type="button" onclick="NF.rejectTopup(${idx})" class="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-bold">Tolak</button>
-                           <button type="button" onclick="NF.approveTopup(${idx})" class="px-3 py-1.5 rounded-lg btn-primary text-xs">Setujui</button>`}
-                  </div>
-                </div>`).join("")}
-          </div>`;
-      } else if (ui.adminTab === "orders") {
-        body = `
-          <div class="card p-5 space-y-3">
-            <div class="font-bold text-sm">Manajemen Order SMS OTP</div>
-            ${ui.orders.length === 0 ? `<div class="text-xs text-[var(--text-muted)] py-4 text-center">Belum ada order masuk.</div>` :
-              ui.orders.map((o, idx) => `
-                <div class="card-soft p-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="font-bold text-sm">${esc(o.serviceName)} • ${esc(o.countryName)} (${esc(o.serverId)})</div>
-                    <div class="text-xs font-mono text-emerald-400">${esc(o.phone)} • ${rp(o.price)}</div>
-                    <div class="text-[11px] text-[var(--text-muted)]">Status: <strong>${esc(o.status)}</strong> ${o.otp ? `• OTP: <span class="text-emerald-400 font-mono font-bold">${esc(o.otp)}</span>` : ""}</div>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${o.status === "Menunggu OTP" ? `
-                      <button type="button" onclick="NF.adminSendOtp(${idx})" class="px-3 py-1.5 rounded-lg btn-primary text-xs">Kirim OTP</button>
-                      <button type="button" onclick="NF.adminRefundOrder(${idx})" class="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-bold">Refund</button>
-                    ` : `<span class="px-2.5 py-1 rounded-lg badge-accent text-[11px] font-bold">${esc(o.status)}</span>`}
-                  </div>
-                </div>`).join("")}
-          </div>`;
-      } else if (ui.adminTab === "users") {
-        body = `
-          <div class="card p-5 space-y-3">
-            <div class="font-bold text-sm">Daftar Pengguna & Kelola Saldo</div>
-            ${ui.usersList.map((u, idx) => `
-              <div class="card-soft p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="font-bold text-sm truncate">${esc(u.name)} ${u.isAdmin ? `<span class="ml-1 px-1.5 py-0.5 rounded badge-accent text-[9.5px]">ADMIN</span>` : ""}</div>
-                  <div class="text-[11px] text-[var(--text-muted)] truncate">${esc(u.email)}</div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="NF.adminAdjustUserBalance(${idx}, 10000)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">+10rb</button>
-                  <button type="button" onclick="NF.adminAdjustUserBalance(${idx}, 50000)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">+50rb</button>
-                  <button type="button" onclick="NF.adminAdjustUserBalance(${idx}, -10000)" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">-10rb</button>
-                </div>
-              </div>`).join("")}
-          </div>`;
-      } else if (ui.adminTab === "catalog") {
-        body = `
-          <div class="space-y-4">
-            <div class="card p-5 space-y-3">
-              <div class="font-bold text-sm">Tambah APK Baru ke Katalog</div>
-              <form onsubmit="NF.adminAddService(event)" class="grid sm:grid-cols-4 gap-2.5">
-                <input id="adm-svc-name" required placeholder="Nama APK (mis. CapCut)" class="input-field" />
-                <select id="adm-svc-cat" class="input-field">
-                  ${CATEGORIES.filter((c) => c !== "Semua").map((c) => `<option value="${c}">${c}</option>`).join("")}
-                </select>
-                <input id="adm-svc-price" type="number" required min="500" step="50" placeholder="Harga Dasar (Rp)" class="input-field" />
-                <button type="submit" class="btn-primary text-xs py-2.5 px-4">Tambah APK</button>
-              </form>
-            </div>
-            <div class="card p-5 space-y-3">
-              <div class="font-bold text-sm">Status 10 Server (S1–S10) • Total ${SERVICES.length} APK Aktif</div>
-              <div class="grid sm:grid-cols-2 gap-2.5">
-                ${SERVERS.map((s) => `
-                  <div class="card-soft p-3 flex items-center justify-between gap-2">
-                    <div>
-                      <div class="font-bold text-xs"><span class="text-emerald-400 font-black">${s.id}</span> • ${esc(s.name)}</div>
-                      <div class="text-[10.5px] text-[var(--text-muted)]">${s.rate}% sukses • ~${s.speed} • x${s.mult}</div>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full badge-accent text-[10px] font-bold">ONLINE</span>
-                  </div>`).join("")}
-              </div>
-            </div>
-          </div>`;
-      } else if (ui.adminTab === "broadcast") {
-        body = `
-          <div class="card p-5 space-y-3">
-            <div class="font-bold text-sm">Kirim Pengumuman ke Dashboard</div>
-            <p class="text-xs text-[var(--text-muted)]">Pesan ini akan muncul sebagai notifikasi toast saat disimpan.</p>
-            <textarea id="adm-broadcast-msg" rows="3" placeholder="Contoh: Server S1 & S3 sudah normal dan super cepat!" class="input-field"></textarea>
-            <div class="flex justify-end">
-              <button type="button" onclick="NF.adminSendBroadcast()" class="px-5 py-2.5 text-xs btn-primary">Kirim Broadcast</button>
-            </div>
-          </div>`;
-      } else {
-        body = `
-          <div class="space-y-4">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="card p-4"><div class="text-xs text-[var(--text-muted)]">Total Pengguna</div><div class="text-2xl font-black mt-1">${ui.usersList.length}</div></div>
-              <div class="card p-4"><div class="text-xs text-[var(--text-muted)]">Total Order</div><div class="text-2xl font-black mt-1">${ui.orders.length}</div></div>
-              <div class="card p-4"><div class="text-xs text-[var(--text-muted)]">Omzet Top Up</div><div class="text-xl font-black mt-1 text-emerald-400">${rp(totalOmzet)}</div></div>
-              <div class="card p-4"><div class="text-xs text-[var(--text-muted)]">Antrean Pending</div><div class="text-2xl font-black mt-1 text-amber-400">${pendingTopups.length}</div></div>
-            </div>
-            <div class="card p-5 space-y-3">
-              <div class="font-bold text-sm">Aksi Cepat Admin</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <button type="button" onclick="NF.setAdminTab('topups')" class="p-3 rounded-xl btn-ghost text-xs font-bold text-center">Verifikasi Top Up</button>
-                <button type="button" onclick="NF.setAdminTab('orders')" class="p-3 rounded-xl btn-ghost text-xs font-bold text-center">Kelola Order</button>
-                <button type="button" onclick="NF.adminAddSelfBalance(50000)" class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-bold text-center">+Rp 50rb Saldo</button>
-                <button type="button" onclick="NF.setAdminTab('broadcast')" class="p-3 rounded-xl btn-ghost text-xs font-bold text-center">Kirim Broadcast</button>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      return `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 class="text-xl font-black tracking-tight">Panel Admin</h1>
-              <p class="text-xs text-emerald-400 font-semibold">Login sebagai: ${esc(ui.user?.email)}</p>
-            </div>
-            <span class="px-3 py-1 rounded-full badge-accent text-[11px] font-bold">Akses Penuh Admin</span>
-          </div>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${adminTabs.map(([k, l]) => `
-              <button type="button" onclick="NF.setAdminTab('${k}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${ui.adminTab === k ? "btn-ink" : "border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text-muted)]"}">${l}</button>`).join("")}
-          </div>
-          ${body}
-        </div>`;
-    };
-
-    const copyText = (text, msg = "Teks disalin!") => {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        toast(msg, "success");
-      } catch {
-        toast("Gagal menyalin teks", "error");
-      }
-    };
-
-    const toast = (msg, type = "info") => {
-      const root = document.getElementById("toast-root");
-      if (!root) return;
-      const el = document.createElement("div");
-      const cls = type === "error"
-        ? "border-rose-500/40 bg-rose-950/90 text-rose-100"
-        : type === "success"
-          ? "border-emerald-500/40 bg-emerald-950/90 text-emerald-100"
-          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]";
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-lg backdrop-blur transition-all ${cls}`;
-      el.textContent = msg;
-      root.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3200);
-    };
-
-    const playOtpChime = () => {
-      try {
-        if (window.Tone) {
-          const synth = new Tone.Synth().toDestination();
-          synth.triggerAttackRelease("C5", "8n");
-          setTimeout(() => synth.triggerAttackRelease("E5", "8n"), 110);
-        }
-      } catch {}
-    };
-
-    const getFirestoreRules = () => `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'pekingcing@gmail.com';
-    }
-    match /users/{uid} {
-      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());
-    }
-    match /orders/{id} {
-      allow read, write: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
-    }
-    match /topups/{id} {
-      allow read, create: if request.auth != null;
-      allow update, delete: if isAdmin();
-    }
-    match /settings/{doc} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-  }
-}`;
-
-    // =========================================================================
-    // 4. MODAL, DRAWER & DOCK MOBILE
-    // =========================================================================
-    const syncMobileDockVisibility = () => {
-      const dock = document.getElementById("mobile-dock");
-      if (!dock) return;
-      const hasModal = (document.getElementById("modal-root")?.innerHTML || "").trim().length > 0;
-      const hasDrawer = (document.getElementById("drawer-root")?.innerHTML || "").trim().length > 0;
-      const showDock = ui.viewMode === "app" && !hasModal && !hasDrawer;
-      dock.style.display = showDock ? "" : "none";
-    };
-
-    const openModal = (html) => {
-      const root = document.getElementById("modal-root");
-      if (!root) return;
-      root.innerHTML = `
-        <div class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)NF.closeModal()">
-          <div class="w-full sm:max-w-md card rounded-t-3xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto">${html}</div>
-        </div>`;
-      syncMobileDockVisibility();
-      refreshIcons();
-    };
-
-    const closeModal = () => {
-      const root = document.getElementById("modal-root");
-      if (root) root.innerHTML = "";
-      syncMobileDockVisibility();
-    };
-
-    const renderSidebarLinks = (isMobile = false) => {
-      const items = [
-        ["dashboard", "home", "Dashboard"],
-        ["order", "smartphone", "Beli SMS OTP"],
-        ["rental", "clock", "Sewa Nomor"],
-        ["email", "mail", "Email OTP"],
-        ["wallet", "wallet", "Top Up Saldo"],
-        ["history", "receipt", "Riwayat"],
-        ["referral", "gift", "Bonus Referral"],
-        ["api", "code-2", "API & Reseller"],
-        ["help", "message-square", "Bantuan"],
-      ];
-      if (ui.user?.isAdmin) items.push(["admin", "shield-check", "Panel Admin"]);
-      const clickFn = (r) => (isMobile ? `NF.closeDrawer();NF.nav('${r}')` : `NF.nav('${r}')`);
-      const userInitial = esc((ui.user?.name || "U")[0].toUpperCase());
-      return `
-        <div class="mb-3 p-3 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-full btn-ink flex items-center justify-center text-xs font-black shrink-0">${userInitial}</div>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold truncate">${esc(ui.user?.name || "Pengguna")}</div>
-            <div class="text-[10.5px] text-[var(--text-muted)] truncate">${esc(ui.user?.email || "")}</div>
-          </div>
-          <span class="px-1.5 py-0.5 rounded-md badge-accent text-[9.5px] font-bold shrink-0">${ui.user?.isAdmin ? "ADMIN" : "USER"}</span>
-        </div>
-
-        <nav class="flex-1 space-y-1 overflow-y-auto no-scrollbar">
-          <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Menu Utama</div>
-          ${items.map(([r, ic, lb]) => `
-            <button type="button" onclick="${clickFn(r)}" class="nav-item ${ui.route === r ? "nav-item-active" : ""}">
-              <i data-lucide="${ic}" class="w-4 h-4 shrink-0"></i>
-              <span>${lb}</span>
-            </button>`).join("")}
-
-          <div class="px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Komunitas & Info</div>
-          <button type="button" onclick="${clickFn("help")}" class="nav-item">
-            <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
-            <span>Cara Order & FAQ</span>
-          </button>
-          <a href="${tgUrl()}" target="_blank" rel="noopener" class="nav-item">
-            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-            <span>Grup Telegram</span>
-          </a>
-        </nav>
-
-        <div class="pt-3 mt-3 border-t border-[var(--border)] space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <a href="${waUrl()}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold text-center">WA Admin</a>
-            <a href="${tgUrl()}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-sky-500/15 text-sky-400 text-[11px] font-bold text-center">Telegram</a>
-          </div>
-          <button type="button" onclick="NF.logout()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-bold flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span>Keluar</span>
-          </button>
-        </div>`;
-    };
-
-    const openDrawer = () => {
-      const root = document.getElementById("drawer-root");
-      if (!root) return;
-      root.innerHTML = `
-        <div class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex" onclick="if(event.target===this)NF.closeDrawer()">
-          <aside class="w-72 max-w-[84vw] h-full bg-[var(--surface)] border-r border-[var(--border)] p-4 flex flex-col drawer-in">
-            <div class="flex items-center justify-between mb-5 px-1">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black">N</div>
-                <div>
-                  <div class="font-extrabold text-sm">${APP_CONFIG.BRAND}</div>
-                  <div class="text-[10.5px] text-emerald-400 font-semibold">${APP_CONFIG.DOMAIN}</div>
-                </div>
-              </div>
-              <button type="button" onclick="NF.closeDrawer()" class="w-8 h-8 rounded-lg btn-ghost flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            ${renderSidebarLinks(true)}
-          </aside>
-        </div>`;
-      syncMobileDockVisibility();
-      refreshIcons();
-    };
-
-    const closeDrawer = () => {
-      const root = document.getElementById("drawer-root");
-      if (root) root.innerHTML = "";
-      syncMobileDockVisibility();
-    };
-
-    const renderMobileDock = () => {
-      const dock = document.getElementById("mobile-dock");
-      if (!dock) return;
-      if (ui.viewMode !== "app") { dock.innerHTML = ""; return; }
-      const tabs = [
-        ["dashboard", "home", "Home"],
-        ["order", "smartphone", "Beli"],
-        ["wallet", "wallet", "Top Up"],
-        ["history", "receipt", "Riwayat"],
-        ["help", "message-square", "Bantuan"],
-      ];
-      const activeIdx = Math.max(0, tabs.findIndex(([r]) => r === ui.route));
-      dock.innerHTML = `
-        <div class="dock-inner">
-          <div class="dock-track">
-            <div class="dock-glider" style="transform:translate3d(${activeIdx * 100}%,0,0)">
-              <div class="dock-glider-bar"></div>
-              <div class="dock-glider-pill"></div>
-            </div>
-            <div class="dock-grid">
-              ${tabs.map(([r, ic, lb]) => `
-                <button type="button" data-route="${r}" onclick="NF.nav('${r}')" class="dock-btn ${ui.route === r ? "dock-btn-active" : ""}">
-                  <span class="dock-icon"><i data-lucide="${ic}" class="w-[18px] h-[18px]"></i></span>
-                  <span class="dock-label">${lb}</span>
-                </button>`).join("")}
-            </div>
-          </div>
-        </div>`;
-    };
-
-    // =========================================================================
-    // 5. LANDING PAGE (ANIMASI ROKET + BERSIH)
-    // =========================================================================
-    const renderLanding = () => `
-      <div class="min-h-screen flex flex-col">
-        <header class="sticky top-0 z-30 topbar-surface h-14 px-4 sm:px-6 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-sm">N</div>
-            <div>
-              <div class="font-extrabold text-sm leading-none">${APP_CONFIG.BRAND}</div>
-              <div class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>10 Server Online</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
-              <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </header>
-
-        <section class="relative overflow-hidden px-4 sm:px-6 pt-12 pb-14 max-w-5xl mx-auto w-full">
-          <!-- Latar belakang roket terbang transparan & beranimasi -->
-          <svg class="pointer-events-none select-none absolute -right-10 top-6 w-[300px] sm:w-[380px] opacity-25 dark:opacity-30" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-            <circle cx="180" cy="180" r="145" stroke="#10B981" stroke-opacity="0.35" stroke-width="1.5" class="anim-orbit" />
-            <circle cx="62" cy="70" r="3" fill="#34D399" class="anim-star-1" />
-            <circle cx="300" cy="95" r="2.5" fill="#38BDF8" class="anim-star-2" />
-            <circle cx="265" cy="285" r="3" fill="#34D399" class="anim-star-3" />
-            <g class="anim-rocket-soar" transform="translate(180 175)">
-              <path d="M0 -72 C24 -40 28 10 22 44 L-22 44 C-28 10 -24 -40 0 -72Z" fill="#10B981" fill-opacity="0.55" stroke="#34D399" stroke-width="2" />
-              <circle cx="0" cy="-16" r="10" fill="#E0F2FE" fill-opacity="0.7" stroke="#38BDF8" stroke-width="2" />
-              <path d="M-22 22 L-42 52 L-16 44Z" fill="#059669" />
-              <path d="M22 22 L42 52 L16 44Z" fill="#059669" />
-              <path d="M-10 46 L0 86 L10 46Z" fill="#34D399" class="anim-flame" />
-              <circle cx="-4" cy="72" r="9" fill="#94A3B8" class="anim-puff-1" />
-              <circle cx="6" cy="76" r="7" fill="#94A3B8" class="anim-puff-2" />
-              <circle cx="0" cy="80" r="8" fill="#CBD5E1" class="anim-puff-3" />
-            </g>
-          </svg>
-
-          <div class="relative z-10 max-w-2xl space-y-5">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full badge-accent text-[11px] font-bold">
-              <span class="relative w-2 h-2 rounded-full bg-emerald-400 text-emerald-400 radar-dot"></span>
-              200+ Negara • 10 Rute Server • Auto-Refund 100%
-            </span>
-            <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.08]">
-              Verifikasi OTP Lebih <span class="hero-accent-text">Cepat, Aman & Instan.</span>
-            </h1>
-            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              Platform nomor virtual profesional untuk <strong>SMS OTP sekali pakai</strong>, <strong>sewa nomor jangka panjang</strong>, dan <strong>email OTP sementara</strong>.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-              <button type="button" onclick="NF.openAuth('register')" class="px-6 py-3.5 text-sm btn-primary flex items-center justify-center">
-                Buat Akun Gratis
-              </button>
-              <button type="button" onclick="NF.openAuth('login')" class="px-6 py-3.5 text-sm btn-ghost font-bold">
-                Lihat Daftar Harga
-              </button>
-            </div>
-            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--border)]">
-              <div><div class="text-xl sm:text-2xl font-black">200+</div><div class="text-[11px] text-[var(--text-muted)]">Negara aktif</div></div>
-              <div><div class="text-xl sm:text-2xl font-black">10 Rute</div><div class="text-[11px] text-[var(--text-muted)]">Server S1–S10</div></div>
-              <div><div class="text-xl sm:text-2xl font-black">24/7</div><div class="text-[11px] text-[var(--text-muted)]">Otomatis & CS</div></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="px-4 sm:px-6 pb-14 max-w-5xl mx-auto w-full">
-          <div class="grid sm:grid-cols-3 gap-3.5">
-            <div class="card card-hover p-5">
-              <div class="w-10 h-10 rounded-xl badge-accent flex items-center justify-center mb-3"><i data-lucide="zap" class="w-5 h-5"></i></div>
-              <h3 class="font-extrabold text-sm">Katalog Live</h3>
-              <p class="text-xs text-[var(--text-muted)] mt-1">Daftar harga real-time untuk 44+ aplikasi populer di 10 rute server.</p>
-            </div>
-            <div class="card card-hover p-5">
-              <div class="w-10 h-10 rounded-xl badge-accent flex items-center justify-center mb-3"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
-              <h3 class="font-extrabold text-sm">Auto-Refund 100%</h3>
-              <p class="text-xs text-[var(--text-muted)] mt-1">Saldo otomatis kembali jika kode OTP tidak masuk dalam ${APP_CONFIG.REFUND_MINUTES} menit.</p>
-            </div>
-            <div class="card card-hover p-5">
-              <div class="w-10 h-10 rounded-xl badge-accent flex items-center justify-center mb-3"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
-              <h3 class="font-extrabold text-sm">Pembayaran Simpel</h3>
-              <p class="text-xs text-[var(--text-muted)] mt-1">Khusus QRIS & DANA, cepat dan praktis.</p>
-            </div>
-          </div>
-        </section>
-
-        <footer class="mt-auto border-t border-[var(--border)] px-4 sm:px-6 py-6 text-center text-xs text-[var(--text-muted)]">
-          © 2026 ${APP_CONFIG.BRAND} • <a href="${waUrl()}" target="_blank" rel="noopener" class="text-emerald-400 font-semibold">WhatsApp</a> • <a href="${tgUrl()}" target="_blank" rel="noopener" class="text-sky-400 font-semibold">Telegram</a>
-        </footer>
-      </div>`;
-
-    // =========================================================================
-    // 6. AUTH (LOGIN & DAFTAR + GOOGLE)
-    // =========================================================================
-    const renderAuth = () => `
-      <div class="min-h-screen flex items-center justify-center p-4">
-        <div class="w-full max-w-md card p-6 sm:p-7 space-y-5">
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="NF.goLanding()" class="flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali
-            </button>
-            <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-8 h-8 rounded-lg btn-ghost flex items-center justify-center">
-              <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-base shadow-lg">N</div>
-            <div>
-              <h1 class="text-xl font-black tracking-tight leading-tight">${ui.authTab === "login" ? "Masuk ke Akun" : "Buat Akun Baru"}</h1>
-              <p class="text-[11.5px] text-[var(--text-muted)]">${APP_CONFIG.BRAND} • ${APP_CONFIG.DOMAIN}</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)]">
-            <button type="button" onclick="NF.switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold transition-all ${ui.authTab === "login" ? "btn-ink" : "text-[var(--text-muted)]"}">Masuk</button>
-            <button type="button" onclick="NF.switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold transition-all ${ui.authTab === "register" ? "btn-ink" : "text-[var(--text-muted)]"}">Daftar</button>
-          </div>
-
-          <form onsubmit="NF.submitAuth(event)" class="space-y-3">
-            ${ui.authTab === "register" ? `
-              <div>
-                <label for="auth-name" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Nama Lengkap</label>
-                <input id="auth-name" type="text" required placeholder="Contoh: Budi Santoso" class="input-field" />
-              </div>` : ""}
-
-            <div>
-              <label for="auth-email" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Alamat Email</label>
-              <input id="auth-email" type="email" required placeholder="nama@email.com" class="input-field" />
-            </div>
-
-            <div>
-              <label for="auth-pass" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Password</label>
-              <div class="relative">
-                <input id="auth-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="input-field pr-10" />
-                <button type="button" onclick="NF.togglePassVis('auth-pass', this)" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] opacity-70 hover:opacity-100 transition-all">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            ${ui.authTab === "register" ? `
-              <div>
-                <label for="auth-pass2" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Konfirmasi Password</label>
-                <div class="relative">
-                  <input id="auth-pass2" type="password" required minlength="6" placeholder="Ulangi password" class="input-field pr-10" />
-                  <button type="button" onclick="NF.togglePassVis('auth-pass2', this)" aria-label="Tampilkan atau sembunyikan konfirmasi password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] opacity-70 hover:opacity-100 transition-all">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-              <label class="flex items-start gap-2 pt-0.5 text-[11px] text-[var(--text-muted)] cursor-pointer select-none">
-                <input id="auth-agree" type="checkbox" required checked class="mt-0.5 accent-emerald-500 rounded" />
-                <span>Saya menyetujui <span class="text-emerald-400 font-semibold">Syarat & Ketentuan</span> layanan ${APP_CONFIG.BRAND}.</span>
-              </label>` : ""}
-
-            <button type="submit" class="w-full py-3 mt-1 text-sm btn-primary flex items-center justify-center gap-2">
-              <span>${ui.authTab === "login" ? "Masuk Sekarang" : "Buat Akun Baru"}</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-          </form>
-
-          <div class="relative flex items-center py-0.5">
-            <div class="flex-grow border-t border-[var(--border)]"></div>
-            <span class="px-3 text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">atau</span>
-            <div class="flex-grow border-t border-[var(--border)]"></div>
-          </div>
-
-          <button type="button" onclick="NF.googleLogin()" class="w-full py-3 rounded-xl btn-ghost text-xs font-bold flex items-center justify-center gap-2.5">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-              <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-            <span>Lanjutkan dengan Google</span>
-          </button>
-
-          <p class="text-center text-[11.5px] text-[var(--text-muted)]">
-            ${ui.authTab === "login"
-              ? `Belum punya akun? <button type="button" onclick="NF.switchAuthTab('register')" class="text-emerald-400 font-bold hover:underline">Daftar gratis</button>`
-              : `Sudah punya akun? <button type="button" onclick="NF.switchAuthTab('login')" class="text-emerald-400 font-bold hover:underline">Masuk di sini</button>`}
-          </p>
-        </div>
-      </div>`;
-
-    // =========================================================================
-    // 7. DASHBOARD
-    // =========================================================================
-    const renderDashboard = () => {
-      const hour = new Date().getHours();
-      const greet = hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 18 ? "Selamat sore" : "Selamat malam";
-      const slides = [
-        ["10 Rute Server Aktif", "Pilih rute S1–S10 sesuai harga, kecepatan, atau tingkat sukses tertinggi."],
-        ["Minimal Top Up Rp 10.000", "Bayar mudah via QRIS & DANA langsung dari menu Top Up Saldo."],
-        ["Auto-Refund 100% Otomatis", `Saldo kembali utuh jika OTP tidak masuk dalam ${APP_CONFIG.REFUND_MINUTES} menit.`],
-      ];
-      const [sTitle, sDesc] = slides[ui.slideIdx % slides.length];
-      return `
-        <div class="space-y-4">
-          <div class="dash-hero rounded-2xl p-5 sm:p-6">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full badge-accent text-[10.5px] font-bold mb-3">
-              <span class="relative w-2 h-2 rounded-full bg-emerald-400 text-emerald-400 radar-dot"></span>
-              10 Server Online • Operasional Normal
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">${greet}, ${esc(ui.user?.name || "Pengguna")}</h1>
-            <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1">${sTitle} — ${sDesc}</p>
-            <div class="flex flex-wrap gap-2.5 mt-4">
-              <button type="button" onclick="NF.nav('wallet')" class="px-4 py-2.5 text-xs btn-ghost font-bold">+ Top Up</button>
-              <button type="button" onclick="NF.nav('order')" class="px-5 py-2.5 text-xs btn-primary flex items-center gap-1.5">
-                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Beli Nomor OTP
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="card p-4">
-              <div class="text-[11px] text-[var(--text-muted)] font-semibold">Order Aktif</div>
-              <div class="text-2xl font-black text-emerald-400 mt-1">${ui.orders.filter((o) => o.status === "Menunggu OTP").length}</div>
-              <div class="text-[10.5px] text-[var(--text-muted)]">menunggu kode OTP</div>
-            </div>
-            <div class="card p-4">
-              <div class="text-[11px] text-[var(--text-muted)] font-semibold">Total Transaksi</div>
-              <div class="text-2xl font-black mt-1">${ui.orders.length + ui.rentals.length + ui.emails.length}</div>
-              <div class="text-[10.5px] text-[var(--text-muted)]">SMS, sewa & email</div>
-            </div>
-            <div class="card p-4">
-              <div class="text-[11px] text-[var(--text-muted)] font-semibold">Saldo Tersedia</div>
-              <div class="text-xl sm:text-2xl font-black mt-1">${rp(ui.user?.balance || 0)}</div>
-              <button type="button" onclick="NF.nav('wallet')" class="text-[10.5px] font-bold text-emerald-400">Isi via QRIS / DANA →</button>
-            </div>
-            <div class="card p-4">
-              <div class="text-[11px] text-[var(--text-muted)] font-semibold">Komisi Referral</div>
-              <div class="text-xl sm:text-2xl font-black mt-1">${rp(ui.user?.refBonus || 0)}</div>
-              <button type="button" onclick="NF.nav('referral')" class="text-[10.5px] font-bold text-emerald-400">Kelola Referral →</button>
-            </div>
-          </div>
-
-          <div class="card p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="font-extrabold text-sm">Nomor Aktif Menunggu OTP</h2>
-              <button type="button" onclick="NF.nav('order')" class="text-xs font-bold text-emerald-400">+ Pesan Baru</button>
-            </div>
-            ${ui.orders.length === 0 ? `
-              <div class="card-soft p-6 text-center text-xs text-[var(--text-muted)]">Belum ada nomor aktif. Pesan nomor SMS OTP pertama Anda sekarang.</div>
-            ` : `
-              <div class="space-y-2.5">
-                ${ui.orders.slice(0, 5).map((o) => `
-                  <div class="card-soft p-3.5 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="font-bold text-sm truncate">${esc(o.serviceName)} • ${esc(o.countryName)} (${o.serverId})</div>
-                      <div class="font-mono text-xs text-emerald-400 font-bold mt-0.5">${esc(o.phone)}</div>
-                    </div>
-                    <button type="button" onclick="NF.copy('${esc(o.phone)}','Nomor disalin')" class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-bold shrink-0">Salin</button>
-                  </div>`).join("")}
-              </div>`}
-          </div>
-
-          <div class="card p-4 sm:p-5">
-            <h2 class="font-extrabold text-sm mb-3">Kesehatan 10 Server (S1–S10)</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              ${SERVERS.map((s) => `
-                <div class="card-soft p-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-black text-emerald-400">${s.id}</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  </div>
-                  <div class="text-[11px] font-bold truncate mt-0.5">${s.name}</div>
-                  <div class="text-[10px] text-[var(--text-muted)]">${s.rate}% • ~${s.speed}</div>
-                </div>`).join("")}
-            </div>
-          </div>
-        </div>`;
-    };
-
-    // =========================================================================
-    // 8. BELI SMS OTP (LANGKAH 1: 6 APK TRENDING -> 2: NEGARA -> 3: 10 SERVER)
-    // =========================================================================
-    const TRENDING_SERVICE_IDS = ["wa", "tg", "shopee", "tiktok", "ig", "google"];
-
-    const renderOrder = () => {
-      const selectedSvcObj = SERVICES.find((s) => s.id === ui.selectedService) || null;
-      const selectedCountryObj = COUNTRIES.find((c) => c.code === ui.selectedCountry) || null;
-
-      const isExpandedServices = ui.showAllServices || ui.serviceSearch.trim().length > 0;
-      const filteredServices = isExpandedServices
-        ? SERVICES.filter((s) => {
-            const okCat = ui.serviceCat === "Semua" || s.cat === ui.serviceCat;
-            const okQ = s.name.toLowerCase().includes(ui.serviceSearch.toLowerCase());
-            return okCat && okQ;
-          })
-        : TRENDING_SERVICE_IDS.map((id) => SERVICES.find((s) => s.id === id)).filter(Boolean);
-
-      const filteredCountries = COUNTRIES
-        .filter((c) => c.name.toLowerCase().includes(ui.countrySearch.toLowerCase()) || c.dial.includes(ui.countrySearch))
-        .sort((a, b) => {
-          if (ui.countrySort === "price") return a.mult - b.mult;
-          if (ui.countrySort === "stock") return b.stockBase - a.stockBase;
-          return a.name.localeCompare(b.name);
-        });
-
-      const serverList = (selectedSvcObj && selectedCountryObj)
-        ? SERVERS.map((srv) => ({
-            ...srv,
-            price: calcPrice(selectedSvcObj, selectedCountryObj, srv),
-            stock: calcStock(selectedSvcObj, selectedCountryObj, srv),
-          })).sort((a, b) => {
-            if (ui.serverSort === "rate") return b.rate - a.rate;
-            if (ui.serverSort === "speed") return parseInt(a.speed, 10) - parseInt(b.speed, 10);
-            if (ui.serverSort === "stock") return b.stock - a.stock;
-            return a.price - b.price;
-          })
-        : [];
-
-      return `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-xl font-black tracking-tight">Beli Nomor SMS OTP</h1>
-              <p class="text-xs text-[var(--text-muted)]">Pilih aplikasi terlebih dahulu, lalu tentukan negara dan server.</p>
-            </div>
-          </div>
-
-          <!-- LANGKAH 1: PILIH APLIKASI (DEFAULT 6 TRENDING) -->
-          ${!selectedSvcObj || ui.servicePickerOpen ? `
-            <div class="card p-4 sm:p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">1</span>
-                  <div>
-                    <h2 class="font-extrabold text-sm leading-tight">Pilih Aplikasi (${isExpandedServices ? `${SERVICES.length} APK` : "6 Trending"})</h2>
-                    <p class="text-[11px] text-[var(--text-muted)]">${isExpandedServices ? "Cari atau filter berdasarkan kategori." : "Aplikasi paling sering dipesan hari ini."}</p>
-                  </div>
-                </div>
-                <button type="button" onclick="NF.toggleShowAllServices()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all whitespace-nowrap">
-                  ${ui.showAllServices ? "Tampilkan 6 Trending Saja" : `Tampilkan Semua APK (${SERVICES.length})`}
-                </button>
-              </div>
-
-              ${isExpandedServices ? `
-                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2.5">
-                  ${CATEGORIES.map((cat) => `
-                    <button type="button" onclick="NF.setServiceCat('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all ${ui.serviceCat === cat ? "btn-ink" : "border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text-muted)]"}">${cat}</button>
-                  `).join("")}
-                </div>
-                <input type="text" value="${esc(ui.serviceSearch)}" oninput="NF.setServiceSearch(this.value)" placeholder="Cari WhatsApp, Telegram, Netflix, Steam, Claude..." class="input-field mb-3" />
-              ` : ""}
-
-              <div class="grid grid-cols-2 ${isExpandedServices ? "sm:grid-cols-3 lg:grid-cols-4 max-h-[380px] overflow-y-auto pr-1" : "sm:grid-cols-3"} gap-2.5">
-                ${filteredServices.map((s) => {
-                  const active = ui.selectedService === s.id;
-                  return `
-                    <button type="button" onclick="NF.selectService('${s.id}')" class="p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all ${active ? "border-emerald-500 bg-emerald-500/12" : "border-[var(--border)] bg-[var(--surface-soft)] hover:border-[var(--border-strong)]"}">
-                      ${getServiceLogo(s, "w-10 h-10")}
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold truncate ${active ? "text-emerald-400" : ""}">${esc(s.name)}</div>
-                        <div class="text-[10.5px] text-[var(--text-muted)] truncate">${esc(s.cat)}</div>
-                      </div>
-                    </button>`;
-                }).join("")}
-              </div>
-
-              ${!ui.showAllServices ? `
-                <button type="button" onclick="NF.toggleShowAllServices()" class="w-full mt-3.5 py-2.5 rounded-xl btn-ghost text-xs font-bold flex items-center justify-center gap-1.5 hover:border-emerald-500/40">
-                  <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-400"></i>
-                  Tampilkan Semua APK (${SERVICES.length})
-                </button>
-              ` : ""}
-            </div>
-          ` : `
-            <!-- Ringkasan Aplikasi Dipilih + Ganti APK -->
-            <div class="card p-4 flex items-center justify-between gap-3 border-emerald-500/35">
-              <div class="flex items-center gap-3 min-w-0">
-                ${getServiceLogo(selectedSvcObj, "w-10 h-10")}
-                <div class="min-w-0">
-                  <div class="text-[10.5px] font-bold uppercase text-emerald-400">Langkah 1 • Aplikasi Dipilih</div>
-                  <div class="font-extrabold text-sm truncate">${esc(selectedSvcObj.name)} <span class="text-xs font-normal text-[var(--text-muted)]">• ${esc(selectedSvcObj.cat)}</span></div>
-                </div>
-              </div>
-              <button type="button" onclick="NF.reopenServicePicker()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold shrink-0">Ganti APK</button>
-            </div>
-
-            <!-- LANGKAH 2: PILIH NEGARA (VERTIKAL 1 KOLOM) -->
-            ${!selectedCountryObj || ui.countryPickerOpen ? `
-              <div class="card p-4 sm:p-5">
-                <div class="flex items-center gap-2.5 mb-4">
-                  <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">2</span>
-                  <h2 class="font-extrabold text-sm">Pilih Negara untuk ${esc(selectedSvcObj.name)}</h2>
-                </div>
-                <div class="grid sm:grid-cols-3 gap-2.5 mb-3">
-                  <input type="text" value="${esc(ui.countrySearch)}" oninput="NF.setCountrySearch(this.value)" placeholder="Cari negara atau +62..." class="input-field sm:col-span-2" />
-                  <select onchange="NF.setCountrySort(this.value)" class="input-field">
-                    <option value="name" ${ui.countrySort === "name" ? "selected" : ""}>Urutkan: Nama A–Z</option>
-                    <option value="price" ${ui.countrySort === "price" ? "selected" : ""}>Urutkan: Termurah</option>
-                    <option value="stock" ${ui.countrySort === "stock" ? "selected" : ""}>Urutkan: Stok Terbanyak</option>
-                  </select>
-                </div>
-                <div class="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1">
-                  ${filteredCountries.map((c) => {
-                    const active = ui.selectedCountry === c.code;
-                    return `
-                      <button type="button" onclick="NF.selectCountry('${c.code}')" class="w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-all ${active ? "border-emerald-500 bg-emerald-500/10" : "border-[var(--border)] bg-[var(--surface-soft)] hover:border-[var(--border-strong)]"}">
-                        <div class="flex items-center gap-3 min-w-0">
-                          ${getCountryFlag(c.code)}
-                          <div class="min-w-0">
-                            <div class="font-bold text-sm truncate">${esc(c.name)} <span class="text-xs text-[var(--text-muted)] font-normal">${c.dial}</span></div>
-                            <div class="text-[11px] text-[var(--text-muted)]">Stok ~${c.stockBase} nomor • 10 server siap</div>
-                          </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                          <div class="text-xs font-extrabold text-emerald-400">${rp(Math.round((selectedSvcObj.price * c.mult) / 50) * 50)}</div>
-                          <div class="text-[10px] text-[var(--text-muted)]">mulai dari</div>
-                        </div>
-                      </button>`;
-                  }).join("")}
-                </div>
-              </div>
-            ` : `
-              <!-- Ringkasan Negara Dipilih + Ganti Negara -->
-              <div class="card p-4 flex items-center justify-between gap-3 border-emerald-500/35">
-                <div class="flex items-center gap-3">
-                  ${getCountryFlag(selectedCountryObj.code)}
-                  <div>
-                    <div class="text-[10.5px] font-bold uppercase text-emerald-400">Langkah 2 • Negara Dipilih</div>
-                    <div class="font-extrabold text-sm">${esc(selectedCountryObj.name)} (${selectedCountryObj.dial})</div>
-                  </div>
-                </div>
-                <button type="button" onclick="NF.reopenCountryPicker()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold shrink-0">Ganti Negara</button>
-              </div>
-
-              <!-- LANGKAH 3: PILIH SERVER (S1–S10) -->
-              <div class="card p-4 sm:p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">3</span>
-                    <h2 class="font-extrabold text-sm">Pilih Server (${esc(selectedSvcObj.name)} • ${esc(selectedCountryObj.name)})</h2>
-                  </div>
-                  <select onchange="NF.setServerSort(this.value)" class="input-field sm:w-52">
-                    <option value="price" ${ui.serverSort === "price" ? "selected" : ""}>Urutkan: Termurah</option>
-                    <option value="rate" ${ui.serverSort === "rate" ? "selected" : ""}>Urutkan: Sukses Tertinggi</option>
-                    <option value="speed" ${ui.serverSort === "speed" ? "selected" : ""}>Urutkan: Tercepat</option>
-                    <option value="stock" ${ui.serverSort === "stock" ? "selected" : ""}>Urutkan: Stok Terbanyak</option>
-                  </select>
-                </div>
-                <div class="flex flex-col gap-2.5">
-                  ${serverList.map((srv) => {
-                    const active = ui.selectedServer === srv.id;
-                    return `
-                      <div onclick="NF.selectServer('${srv.id}')" class="cursor-pointer p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${active ? "border-emerald-500 bg-emerald-500/10" : "border-[var(--border)] bg-[var(--surface-soft)] hover:border-[var(--border-strong)]"}">
-                        <div class="min-w-0">
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2 py-0.5 rounded-md badge-accent text-[11px] font-black">${srv.id}</span>
-                            <span class="font-bold text-sm">${srv.name}</span>
-                            <span class="text-amber-400 text-[11px]">${"★".repeat(srv.stars)}</span>
-                          </div>
-                          <div class="text-[11px] text-[var(--text-muted)] mt-1">
-                            Stok <strong>${srv.stock}</strong> • <span class="text-emerald-400 font-semibold">${srv.rate}% sukses</span> • ~${srv.speed}
-                          </div>
-                        </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                          <div class="text-right">
-                            <div class="font-black text-sm sm:text-base text-emerald-400">${rp(srv.price)}</div>
-                          </div>
-                          <button type="button" onclick="event.stopPropagation();NF.buyNumber('${srv.id}', ${srv.price})" class="px-4 py-2 rounded-xl text-xs border transition-all ${active ? "btn-ink" : "btn-ghost"}">
-                            Pesan
-                          </button>
-                        </div>
-                      </div>`;
-                  }).join("")}
-                </div>
-              </div>
-            `}
-          `}
-        </div>`;
-    };
-
-    // =========================================================================
-    // 9. SEWA NOMOR & EMAIL OTP
-    // =========================================================================
-    const renderRental = () => `
-      <div class="space-y-4">
-        <div>
-          <h1 class="text-xl font-black tracking-tight">Sewa Nomor Jangka Panjang</h1>
-          <p class="text-xs text-[var(--text-muted)]">Terima multi-SMS OTP selama masa aktif sewa (4 jam hingga 30 hari).</p>
-        </div>
-        <div class="grid sm:grid-cols-3 gap-3.5">
-          ${[
-            ["4 Jam", 15000, "Multi-SMS cepat untuk aktivasi berulang"],
-            ["24 Jam", 35000, "Cocok untuk verifikasi harian"],
-            ["7 Hari", 120000, "Stabilitas terbaik untuk tim & bisnis"],
-          ].map(([dur, pr, desc]) => `
-            <div class="card p-5 flex flex-col">
-              <div class="text-xs font-bold text-emerald-400">DURASI</div>
-              <div class="text-2xl font-black mt-1">${dur}</div>
-              <div class="text-xs text-[var(--text-muted)] mt-1 flex-1">${desc}</div>
-              <div class="text-lg font-extrabold my-4">${rp(pr)}</div>
-              <button type="button" onclick="NF.rentNumber('${dur}', ${pr})" class="w-full py-2.5 text-xs btn-primary">Sewa Sekarang</button>
-            </div>`).join("")}
-        </div>
-      </div>`;
-
-    const renderEmail = () => `
-      <div class="space-y-4">
-        <div>
-          <h1 class="text-xl font-black tracking-tight">Email OTP Sementara</h1>
-          <p class="text-xs text-[var(--text-muted)]">Kotak masuk live untuk menerima kode verifikasi email dengan cepat.</p>
-        </div>
-        <div class="card p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-sm">Buat Alamat Email Baru</div>
-              <div class="text-xs text-[var(--text-muted)]">Domain aktif: @inbox.nokosfaster.my.id • Tarif Rp 1.000 / email</div>
-            </div>
-            <button type="button" onclick="NF.buyEmail()" class="px-5 py-2.5 text-xs btn-primary">Buat Email OTP</button>
-          </div>
-        </div>
-        ${ui.emails.length ? `
-          <div class="space-y-2.5">
-            ${ui.emails.map((em) => `
-              <div class="card p-4 flex items-center justify-between gap-3">
-                <div class="font-mono text-xs sm:text-sm font-bold text-emerald-400 truncate">${esc(em.address)}</div>
-                <button type="button" onclick="NF.copy('${esc(em.address)}','Email disalin')" class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-bold">Salin</button>
-              </div>`).join("")}
-          </div>` : ""}
-      </div>`;
-
-    // =========================================================================
-    // 10. TOP UP SALDO (KHUSUS QRIS & DANA BERDAMPINGAN, MIN 10RB, TANPA BONUS)
-    // =========================================================================
-    const renderWallet = () => `
-      <div class="space-y-4 max-w-2xl">
-        <div>
-          <h1 class="text-xl font-black tracking-tight">Top Up Saldo</h1>
-          <p class="text-xs text-[var(--text-muted)]">Pembayaran khusus QRIS & DANA. Minimal deposit ${rp(APP_CONFIG.MIN_DEPOSIT)}.</p>
-        </div>
-
-        <div class="card p-5 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-[var(--text-muted)]">Saldo Aktif Saat Ini</div>
-            <div class="text-3xl font-black mt-0.5">${rp(ui.user?.balance || 0)}</div>
-          </div>
-          <div class="w-11 h-11 rounded-2xl badge-accent flex items-center justify-center">
-            <i data-lucide="wallet" class="w-5 h-5"></i>
-          </div>
-        </div>
-
-        <div class="card p-5 space-y-5">
-          <div>
-            <label class="block text-xs font-bold mb-2.5">Pilih Metode Pembayaran</label>
-            <div class="grid grid-cols-2 gap-3">
-              <button type="button" onclick="NF.setPayMethod('QRIS')" class="p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${ui.payMethod === "QRIS" ? "border-emerald-500 bg-emerald-500/12" : "border-[var(--border)] bg-[var(--surface-soft)]"}">
-                <div>
-                  <div class="font-extrabold text-sm">QRIS</div>
-                  <div class="text-[10.5px] text-[var(--text-muted)]">Scan semua e-wallet</div>
-                </div>
-                ${ui.payMethod === "QRIS" ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>` : ""}
-              </button>
-              <button type="button" onclick="NF.setPayMethod('DANA')" class="p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${ui.payMethod === "DANA" ? "border-emerald-500 bg-emerald-500/12" : "border-[var(--border)] bg-[var(--surface-soft)]"}">
-                <div>
-                  <div class="font-extrabold text-sm">DANA</div>
-                  <div class="text-[10.5px] text-[var(--text-muted)]">Transfer langsung</div>
-                </div>
-                ${ui.payMethod === "DANA" ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>` : ""}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-2.5">Pilih Nominal Deposit</label>
-            <div class="grid grid-cols-3 gap-2 mb-3">
-              ${PRESET_DEPOSITS.map((amt) => `
-                <button type="button" onclick="NF.setTopupAmount(${amt})" class="py-2.5 rounded-xl text-xs font-bold border transition-all ${ui.topupAmount === amt ? "btn-ink" : "border-[var(--border)] bg-[var(--surface-soft)]"}">
-                  ${rp(amt)}
-                </button>`).join("")}
-            </div>
-            <input type="number" min="${APP_CONFIG.MIN_DEPOSIT}" step="1000" value="${ui.topupAmount}" oninput="NF.setTopupAmount(this.value, true)" class="input-field font-bold" placeholder="Nominal lain (min. 10.000)" />
-          </div>
-
-          <div class="card-soft p-4 flex items-center justify-between text-sm">
-            <span class="text-[var(--text-muted)] font-semibold">Total Pembayaran</span>
-            <span class="font-black text-emerald-400 text-lg">${rp(ui.topupAmount)}</span>
-          </div>
-
-          <button type="button" onclick="NF.createInvoice()" class="w-full py-3.5 text-sm btn-primary flex items-center justify-center gap-2">
-            Buat Invoice ${ui.payMethod} <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>`;
-
-    // =========================================================================
-    // 11. RIWAYAT, BONUS REFERRAL, API & RESELLER (TERPISAH)
-    // =========================================================================
-    const renderHistory = () => {
-      const list = ui.historyTab === "topup" ? ui.topups : ui.historyTab === "rental" ? ui.rentals : ui.historyTab === "email" ? ui.emails : ui.orders;
-      return `
-        <div class="space-y-4">
-          <h1 class="text-xl font-black tracking-tight">Riwayat Transaksi</h1>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            ${[["sms", "SMS OTP"], ["rental", "Sewa"], ["email", "Email"], ["topup", "Top Up"]].map(([k, l]) => `
-              <button type="button" onclick="NF.setHistoryTab('${k}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border ${ui.historyTab === k ? "btn-ink" : "border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text-muted)]"}">${l}</button>`).join("")}
-          </div>
-          <div class="space-y-2.5">
-            ${list.length === 0 ? `<div class="card p-8 text-center text-xs text-[var(--text-muted)]">Belum ada riwayat transaksi pada kategori ini.</div>` :
-              list.map((item) => `
-                <div class="card p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div class="font-bold text-sm">${esc(item.serviceName || item.title || item.method || item.address)}</div>
-                    <div class="text-[11px] text-[var(--text-muted)]">${esc(item.time || nowTime())} • ${esc(item.status || "Selesai")}</div>
-                  </div>
-                  <div class="font-extrabold text-sm text-emerald-400">${rp(item.price || item.amount || 0)}</div>
-                </div>`).join("")}
-          </div>
-        </div>`;
-    };
-
-    const renderReferral = () => {
-      const refLink = `https://${APP_CONFIG.DOMAIN}/?ref=${ui.user?.refCode || "NFUSER"}`;
-      return `
-        <div class="space-y-4 max-w-2xl">
-          <div>
-            <h1 class="text-xl font-black tracking-tight">Bonus Referral</h1>
-            <p class="text-xs text-[var(--text-muted)]">Dapatkan komisi 5% otomatis dari transaksi teman yang mendaftar lewat link Anda.</p>
-          </div>
-          <div class="card p-5 space-y-4">
-            <div>
-              <div class="text-xs text-[var(--text-muted)] font-semibold mb-1.5">Link Undangan Anda</div>
-              <div class="flex gap-2">
-                <input type="text" readonly value="${refLink}" class="input-field font-mono text-xs" />
-                <button type="button" onclick="NF.copy('${refLink}','Link referral disalin')" class="px-4 py-2 text-xs btn-primary shrink-0">Salin</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="card-soft p-3.5">
-                <div class="text-[11px] text-[var(--text-muted)]">Total Komisi</div>
-                <div class="text-xl font-black text-emerald-400 mt-0.5">${rp(ui.user?.refBonus || 0)}</div>
-              </div>
-              <div class="card-soft p-3.5">
-                <div class="text-[11px] text-[var(--text-muted)]">Persentase</div>
-                <div class="text-xl font-black mt-0.5">5%</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <a href="https://wa.me/?text=${encodeURIComponent("Daftar NOKOSFASTER di " + refLink)}" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-bold text-center">Bagikan ke WhatsApp</a>
-              <a href="https://t.me/share/url?url=${encodeURIComponent(refLink)}" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/25 text-xs font-bold text-center">Bagikan ke Telegram</a>
-            </div>
-          </div>
-        </div>`;
-    };
-
-    const renderApi = () => `
-      <div class="space-y-4 max-w-3xl">
-        <div>
-          <h1 class="text-xl font-black tracking-tight">API & Reseller</h1>
-          <p class="text-xs text-[var(--text-muted)]">Integrasikan website atau bot Anda langsung dengan server ${APP_CONFIG.BRAND}.</p>
-        </div>
-        <div class="card p-5 space-y-3">
-          <div class="text-xs font-bold">API Key Anda</div>
-          <div class="flex gap-2">
-            <input type="text" readonly value="${ui.apiKey}" class="input-field font-mono text-xs" />
-            <button type="button" onclick="NF.copy('${ui.apiKey}','API Key disalin')" class="px-4 py-2 text-xs btn-primary shrink-0">Salin</button>
-            <button type="button" onclick="NF.regenApiKey()" class="px-4 py-2 text-xs btn-ghost shrink-0">Reset</button>
-          </div>
-        </div>
-        <div class="card p-5">
-          <div class="text-xs font-bold mb-2">Contoh Request Order (GET)</div>
-          <pre class="p-4 rounded-xl bg-[#090D12] border border-[var(--border)] text-[11.5px] font-mono text-emerald-300 overflow-x-auto">GET https://${APP_CONFIG.DOMAIN}/api/v1/order?api_key=${ui.apiKey}&service=wa&country=ID&server=S1
-
-{
-  "success": true,
-  "data": {
-    "id": "NF-9021",
-    "phone": "+628123456789",
-    "status": "WAITING_OTP"
-  }
-}</pre>
-        </div>
-      </div>`;
-
-    // =========================================================================
-    // 12. PUSAT BANTUAN (WA + TG + FASBOT REALISTIS)
-    // =========================================================================
-    const renderHelp = () => `
-      <div class="space-y-4 max-w-3xl">
-        <div>
-          <h1 class="text-xl font-black tracking-tight">Pusat Bantuan</h1>
-          <p class="text-xs text-[var(--text-muted)]">Hubungi Admin via WhatsApp/Telegram atau tanya langsung ke FasBot.</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <a href="${waUrl()}" target="_blank" rel="noopener" class="card card-hover p-4 flex items-center gap-3 border-emerald-500/30">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-              <i data-lucide="message-circle" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm">WhatsApp Admin</div>
-              <div class="text-[11px] text-emerald-400 font-semibold truncate">Respon Cepat 24/7</div>
-            </div>
-          </a>
-          <a href="${tgUrl()}" target="_blank" rel="noopener" class="card card-hover p-4 flex items-center gap-3 border-sky-500/30">
-            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
-              <i data-lucide="send" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm">Telegram CS</div>
-              <div class="text-[11px] text-sky-400 font-semibold truncate">@${APP_CONFIG.TG_USERNAME}</div>
-            </div>
-          </a>
-        </div>
-
-        <div class="card flex flex-col overflow-hidden h-[460px]">
-          <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-xs">FB</div>
-              <div>
-                <div class="font-bold text-xs">FasBot</div>
-                <div id="bot-status" class="text-[10.5px] text-emerald-400">${ui.botTyping ? "sedang mengetik..." : "Online"}</div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bot-messages" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
-
-          <div class="px-3 pt-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-[var(--border)]">
-            ${["Cara top up", "OTP belum masuk", "Cek saldo", "Hubungi admin"].map((q) => `
-              <button type="button" onclick="NF.sendBot('${q}')" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap btn-ghost">${q}</button>`).join("")}
-          </div>
-          <form onsubmit="NF.submitBot(event)" class="p-3 flex gap-2">
-            <input id="bot-input" type="text" placeholder="Tulis pertanyaan Anda..." class="input-field py-2 text-xs" />
-            <button type="submit" class="px-4 py-2 text-xs btn-primary shrink-0">Kirim</button>
-          </form>
-        </div>
-      </div>`;
-
-    const renderBotDOM = () => {
-      const box = document.getElementById("bot-messages");
-      const st = document.getElementById("bot-status");
-      if (st) st.textContent = ui.botTyping ? "sedang mengetik..." : "Online";
-      if (!box) return;
-      box.innerHTML = ui.chatMessages.map((m) => `
-        <div class="flex ${m.from === "user" ? "justify-end" : "justify-start"}">
-          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.from === "user" ? "bg-emerald-600 text-white rounded-br-sm" : "bg-[var(--surface-soft)] border border-[var(--border)] rounded-bl-sm"}">
-            <div>${esc(m.text)}</div>
-            <div class="text-[10px] mt-1 flex items-center justify-end gap-1 ${m.from === "user" ? "text-emerald-100" : "text-[var(--text-muted)]"}">
-              <span>${esc(m.time)}</span>
-              ${m.from === "user" ? `<span class="text-sky-300 font-bold">✓✓</span>` : ""}
-            </div>
-          </div>
-        </div>`).join("") + (ui.botTyping ? `
-        <div class="flex justify-start">
-          <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-[var(--surface-soft)] border border-[var(--border)] flex items-center gap-1.5">
-            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
-          </div>
-        </div>` : "");
-      box.scrollTop = box.scrollHeight;
-    };
-
-    // =========================================================================
-    // 13. PANEL ADMIN (PEKINGCING@GMAIL.COM)
-    // =========================================================================
-    // (Dipindahkan ke versi lengkap di bagian atas script)
-
-    const renderAppShell = () => {
-      const views = {
-        dashboard: renderDashboard,
-        order: renderOrder,
-        rental: renderRental,
-        email: renderEmail,
-        wallet: renderWallet,
-        history: renderHistory,
-        referral: renderReferral,
-        api: renderApi,
-        help: renderHelp,
-        admin: () => (ui.user?.isAdmin ? renderAdmin() : renderDashboard()),
-      };
-      const viewFn = views[ui.route] || renderDashboard;
-      const viewHtml = viewFn();
-      const enterCls = ui.animateRoute ? "view-enter" : "";
-      ui.animateRoute = false;
-
-      return `
-        <div class="min-h-screen flex">
-          <aside class="hidden lg:flex w-64 shrink-0 flex-col sticky top-0 h-screen bg-[var(--surface)] border-r border-[var(--border)] p-4">
-            <div class="flex items-center gap-2.5 mb-5 px-1">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black">N</div>
-              <div>
-                <div class="font-extrabold text-sm leading-none">${APP_CONFIG.BRAND}</div>
-                <div class="text-[10.5px] text-emerald-400 font-semibold mt-0.5">${APP_CONFIG.DOMAIN}</div>
-              </div>
-            </div>
-            ${renderSidebarLinks(false)}
-          </aside>
-
-          <div class="flex-1 min-w-0 flex flex-col">
-            <header class="sticky top-0 z-30 topbar-surface h-14 px-3.5 sm:px-6 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button type="button" onclick="NF.openDrawer()" aria-label="Buka menu" class="lg:hidden w-9 h-9 rounded-xl btn-ghost flex items-center justify-center shrink-0">
-                  <i data-lucide="menu" class="w-4 h-4"></i>
-                </button>
-                <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-sm shrink-0">N</div>
-                <div class="hidden sm:block font-extrabold text-sm truncate">${APP_CONFIG.BRAND}</div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="NF.nav('wallet')" class="h-9 px-3 rounded-xl btn-ghost text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap">
-                  <span class="text-emerald-400">${rp(ui.user?.balance || 0)}</span>
-                </button>
-                <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
-                  <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="NF.nav('help')" aria-label="Bantuan" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
-                  <i data-lucide="bell" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="NF.openDrawer()" aria-label="Profil" class="w-9 h-9 rounded-xl btn-ink flex items-center justify-center text-xs font-black">
-                  ${esc((ui.user?.name || "U")[0].toUpperCase())}
-                </button>
-              </div>
-            </header>
-
-            <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 pt-3.5 pb-6 sm:px-6 sm:pt-6 lg:pb-10">
-              <div class="${enterCls}">${viewHtml}</div>
-              <div class="lg:hidden" style="height: calc(5.25rem + env(safe-area-inset-bottom, 0px));"></div>
-            </main>
-          </div>
-        </div>`;
-    };
-
-    const render = () => {
-      const app = document.getElementById("app");
-      if (!app) return;
-      document.documentElement.classList.toggle("dark", ui.dark);
-      if (ui.viewMode === "landing") app.innerHTML = renderLanding();
-      else if (ui.viewMode === "auth") app.innerHTML = renderAuth();
-      else app.innerHTML = renderAppShell();
-      renderMobileDock();
-      syncMobileDockVisibility();
-      if (ui.viewMode === "app" && ui.route === "help") renderBotDOM();
-      refreshIcons();
-    };
-
-    const NF = {
-      toggleTheme: () => { ui.dark = !ui.dark; render(); },
-      goLanding: () => { ui.viewMode = "landing"; render(); },
-      openAuth: (tab = "login") => { ui.authTab = tab; ui.viewMode = "auth"; render(); },
-      switchAuthTab: (tab) => { ui.authTab = tab; render(); },
-      togglePassVis: (id, btn) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const show = el.type === "password";
-        el.type = show ? "text" : "password";
-        btn.innerHTML = `<i data-lucide="${show ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
-        refreshIcons();
-      },
-      setAdminTab: (t) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        ui.adminTab = t;
-        render();
-      },
-      approveTopup: (idx) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const t = ui.topups[idx];
-        if (!t || t.status === "Berhasil") return;
-        t.status = "Berhasil";
-        if (ui.user) ui.user.balance += t.amount;
-        toast(`Top up ${rp(t.amount)} disetujui!`, "success");
-        render();
-      },
-      rejectTopup: (idx) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const t = ui.topups[idx];
-        if (!t || t.status === "Berhasil") return;
-        t.status = "Ditolak";
-        toast(`Top up ${rp(t.amount)} ditolak.`, "error");
-        render();
-      },
-      approveAllTopups: () => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        let count = 0;
-        let total = 0;
-        ui.topups.forEach((t) => {
-          if (t.status !== "Berhasil" && t.status !== "Ditolak") {
-            t.status = "Berhasil";
-            total += t.amount;
-            count++;
-          }
-        });
-        if (count > 0 && ui.user) ui.user.balance += total;
-        toast(`${count} top up (${rp(total)}) berhasil disetujui!`, "success");
-        render();
-      },
-      adminSendOtp: (idx) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const o = ui.orders[idx];
-        if (!o) return;
-        const code = String(Math.floor(100000 + Math.random() * 899999));
-        o.otp = code;
-        o.status = "OTP Diterima";
-        playOtpChime();
-        toast(`OTP ${code} terkirim ke ${o.phone}!`, "success");
-        render();
-      },
-      adminRefundOrder: (idx) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const o = ui.orders[idx];
-        if (!o || o.status !== "Menunggu OTP") return;
-        o.status = "Refund";
-        if (ui.user) ui.user.balance += o.price;
-        toast(`Order di-refund sebesar ${rp(o.price)}.`);
-        render();
-      },
-      adminAdjustUserBalance: (idx, delta) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const u = ui.usersList[idx];
-        if (!u) return;
-        u.balance = Math.max(0, (u.balance || 0) + delta);
-        if (ui.user && ui.user.email === u.email) {
-          ui.user.balance = Math.max(0, (ui.user.balance || 0) + delta);
-        }
-        toast(`Saldo ${u.name} disesuaikan (${delta >= 0 ? "+" : ""}${rp(delta)}).`, "success");
-        render();
-      },
-      adminAddSelfBalance: (amount) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        if (!ui.user) return;
-        ui.user.balance += amount;
-        toast(`Saldo admin ditambah ${rp(amount)}.`, "success");
-        render();
-      },
-      adminAddService: (e) => {
-        e.preventDefault();
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const name = document.getElementById("adm-svc-name")?.value?.trim();
-        const cat = document.getElementById("adm-svc-cat")?.value || "Akun";
-        const price = Math.max(500, Number(document.getElementById("adm-svc-price")?.value) || 1500);
-        if (!name) return;
-        const id = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10) + Math.floor(Math.random() * 99);
-        SERVICES.unshift({ id, name, cat, price, domain: name.toLowerCase().replace(/\s+/g, "") + ".com", slug: id, color: "#10B981" });
-        toast(`APK "${name}" ditambahkan ke katalog!`, "success");
-        render();
-      },
-      adminSendBroadcast: () => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        const msg = document.getElementById("adm-broadcast-msg")?.value?.trim();
-        if (!msg) return;
-        toast(`Broadcast: ${msg}`, "info");
-      },
-      updateConfig: (k, v) => {
-        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
-        APP_CONFIG[k] = v;
-        toast("Pengaturan diperbarui.");
-      },
-      openDrawer, closeDrawer, closeModal,
-      copy: copyText,
-      copyRules: () => copyText(getFirestoreRules(), "Firestore Rules disalin!"),
-
-      nav: (route) => {
-        if (route === "admin" && !ui.user?.isAdmin) {
-          toast("Akses ditolak. Halaman ini khusus Admin.", "error");
-          return;
-        }
-        if (ui.user && ui.viewMode === "app" && ui.route === route) {
-          const btn = document.querySelector(`.dock-btn[data-route="${route}"]`);
-          if (btn) { btn.classList.remove("dock-btn-pop"); void btn.offsetWidth; btn.classList.add("dock-btn-pop"); }
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
-        ui.animateRoute = ui.viewMode !== "app" || ui.route !== route;
-        ui.route = route;
-        ui.viewMode = ui.user ? "app" : "auth";
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      },
-
-      submitAuth: (e) => {
-        e.preventDefault();
-        const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
-        const pass = document.getElementById("auth-pass")?.value || "";
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        if (!emailOk) {
-          toast("Format alamat email tidak valid.", "error");
-          return;
-        }
-        if (pass.length < 6) {
-          toast("Password minimal 6 karakter.", "error");
-          return;
-        }
-
-        if (ui.authTab === "register") {
-          const name = (document.getElementById("auth-name")?.value || "").trim();
-          const pass2 = document.getElementById("auth-pass2")?.value || "";
-          const agree = document.getElementById("auth-agree")?.checked;
-          if (name.length < 2) {
-            toast("Nama lengkap minimal 2 huruf.", "error");
-            return;
-          }
-          if (pass !== pass2) {
-            toast("Konfirmasi password tidak cocok.", "error");
-            return;
-          }
-          if (!agree) {
-            toast("Silakan setujui Syarat & Ketentuan terlebih dahulu.", "error");
-            return;
-          }
-          if (ui.usersList.some((u) => String(u.email).toLowerCase() === email)) {
-            toast("Email sudah terdaftar. Silakan masuk di tab Masuk.", "error");
-            return;
-          }
-          const newUser = {
-            uid: "usr-" + Date.now(),
-            name,
-            email,
-            password: pass,
-            balance: 0,
-            refCode: "NF" + Math.floor(1000 + Math.random() * 9000),
-            refBonus: 0,
-            isAdmin: isAdminEmail(email),
-          };
-          ui.usersList.push(newUser);
-          ui.user = newUser;
-          ui.viewMode = "app";
-          ui.route = "dashboard";
-          ui.animateRoute = true;
-          toast(`Akun berhasil dibuat! Selamat datang, ${name}.`, "success");
-          render();
-          return;
-        }
-
-        // Mode Masuk (Login): wajib email terdaftar & password cocok
-        const found = ui.usersList.find((u) => String(u.email).toLowerCase() === email);
-        if (!found) {
-          toast("Email belum terdaftar. Silakan daftar akun baru terlebih dahulu.", "error");
-          return;
-        }
-        if (found.password !== pass) {
-          toast("Password salah. Periksa kembali password Anda.", "error");
-          return;
-        }
-        ui.user = found;
-        ui.viewMode = "app";
-        ui.route = "dashboard";
-        ui.animateRoute = true;
-        toast(`Selamat datang kembali, ${found.name}!`, "success");
-        render();
-      },
-
-      googleLogin: () => {
-        const clientId = (APP_CONFIG.GOOGLE_CLIENT_ID || "").trim();
-        if (!clientId) {
-          toast("Google Client ID belum dipasang. Silakan isi di APP_CONFIG.GOOGLE_CLIENT_ID atau Panel Admin → Pengaturan.", "error");
-          return;
-        }
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          toast("SDK Google Sign-In sedang dimuat. Coba klik lagi beberapa detik.", "info");
-          return;
-        }
-        try {
-          window.google.accounts.id.initialize({
-            client_id: clientId,
-            callback: (res) => NF.handleGoogleCredential(res),
-          });
-          window.google.accounts.id.prompt();
-        } catch (err) {
-          toast("Gagal membuka popup Google Sign-In. Pastikan domain sudah terdaftar di Google Cloud Console.", "error");
-        }
-      },
-
-      handleGoogleCredential: (response) => {
-        try {
-          const payload = JSON.parse(atob(response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-          const email = String(payload.email || "").trim().toLowerCase();
-          const name = String(payload.name || email.split("@")[0]).trim();
-          if (!email) {
-            toast("Gagal membaca akun Google.", "error");
-            return;
-          }
-          let userObj = ui.usersList.find((u) => String(u.email).toLowerCase() === email);
-          if (!userObj) {
-            userObj = {
-              uid: "g-" + Date.now(),
-              name,
-              email,
-              password: "",
-              balance: 0,
-              refCode: "NF" + Math.floor(1000 + Math.random() * 9000),
-              refBonus: 0,
-              isAdmin: isAdminEmail(email),
-            };
-            ui.usersList.push(userObj);
-          }
-          ui.user = userObj;
-          ui.viewMode = "app";
-          ui.route = "dashboard";
-          ui.animateRoute = true;
-          toast(`Berhasil masuk dengan Google sebagai ${userObj.name}!`, "success");
-          render();
-        } catch {
-          toast("Token Google tidak valid.", "error");
-        }
-      },
-
-      logout: () => {
-        closeDrawer();
-        closeModal();
-        ui.user = null;
-        ui.viewMode = "landing";
-        ui.route = "dashboard";
-        toast("Anda telah keluar dari akun.");
-        render();
-      },
-
-      toggleShowAllServices: () => { ui.showAllServices = !ui.showAllServices; render(); },
-      reopenServicePicker: () => { ui.servicePickerOpen = true; render(); },
-      selectService: (id) => {
-        ui.selectedService = id;
-        ui.servicePickerOpen = false;
-        if (!ui.selectedCountry) ui.countryPickerOpen = true;
-        render();
-      },
-      selectCountry: (code) => { ui.selectedCountry = code; ui.countryPickerOpen = false; render(); },
-      reopenCountryPicker: () => { ui.countryPickerOpen = true; render(); },
-      setCountrySearch: (v) => { ui.countrySearch = v; render(); },
-      setCountrySort: (v) => { ui.countrySort = v; render(); },
-      setServiceCat: (c) => { ui.serviceCat = c; render(); },
-      setServiceSearch: (v) => { ui.serviceSearch = v; render(); },
-      setServerSort: (v) => { ui.serverSort = v; render(); },
-      selectServer: (id) => { ui.selectedServer = id; render(); },
-
-      buyNumber: (serverId, price) => {
-        if ((ui.user?.balance || 0) < price) {
-          toast("Saldo tidak mencukupi. Silakan Top Up terlebih dahulu.", "error");
-          NF.nav("wallet");
-          return;
-        }
-        const svc = SERVICES.find((s) => s.id === ui.selectedService);
-        const c = COUNTRIES.find((x) => x.code === ui.selectedCountry);
-        ui.user.balance -= price;
-        ui.orders.unshift({
-          serviceName: svc?.name || "OTP",
-          countryName: c?.name || "Indonesia",
-          serverId,
-          phone: `${c?.dial || "+62"}8${Math.floor(100000000 + Math.random() * 899999999)}`,
-          price,
-          status: "Menunggu OTP",
-          time: nowTime(),
-        });
-        playOtpChime();
-        toast(`Nomor ${svc?.name} berhasil dipesan!`, "success");
-        NF.nav("dashboard");
-      },
-
-      rentNumber: (dur, price) => {
-        if ((ui.user?.balance || 0) < price) { toast("Saldo belum cukup, silakan Top Up.", "error"); NF.nav("wallet"); return; }
-        ui.user.balance -= price;
-        ui.rentals.unshift({ title: `Sewa Nomor (${dur})`, price, status: "Aktif", time: nowTime() });
-        toast(`Sewa nomor ${dur} berhasil!`);
-        render();
-      },
-
-      buyEmail: () => {
-        const price = 1000;
-        if ((ui.user?.balance || 0) < price) { toast("Saldo belum cukup, silakan Top Up.", "error"); NF.nav("wallet"); return; }
-        ui.user.balance -= price;
-        const addr = `nf${Math.floor(10000 + Math.random() * 89999)}@inbox.nokosfaster.my.id`;
-        ui.emails.unshift({ address: addr, price, status: "Aktif", time: nowTime() });
-        toast("Email OTP sementara berhasil dibuat!");
-        render();
-      },
-
-      setPayMethod: (m) => { ui.payMethod = m; render(); },
-      setTopupAmount: (amt, noRender = false) => {
-        ui.topupAmount = Math.max(0, Number(amt) || 0);
-        if (!noRender) render();
-      },
-
-      createInvoice: () => {
-        if (ui.topupAmount < APP_CONFIG.MIN_DEPOSIT) {
-          toast(`Minimal deposit adalah ${rp(APP_CONFIG.MIN_DEPOSIT)}.`, "error");
-          return;
-        }
-        const isQris = ui.payMethod === "QRIS";
-        openModal(`
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-black text-base">Invoice ${ui.payMethod}</h3>
-              <button type="button" onclick="NF.closeModal()" class="p-1.5 rounded-lg btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="card-soft p-4 text-center space-y-2">
-              <div class="text-xs text-[var(--text-muted)]">Total Transfer</div>
-              <div class="text-3xl font-black text-emerald-400">${rp(ui.topupAmount)}</div>
-              ${isQris
-                ? `<div class="mx-auto w-44 h-44 rounded-xl bg-white p-3 flex items-center justify-center">
-                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=NOKOSFASTER-${ui.topupAmount}" alt="QRIS" class="w-full h-full object-contain" />
-                   </div>
-                   <div class="text-[11px] text-[var(--text-muted)]">Scan QRIS menggunakan DANA, OVO, GoPay, ShopeePay, atau Mobile Banking</div>`
-                : `<div class="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
-                     <div class="text-xs text-[var(--text-muted)]">Nomor DANA</div>
-                     <div class="text-lg font-black font-mono text-emerald-400 mt-0.5">${APP_CONFIG.DANA_NUMBER}</div>
-                     <div class="text-[11px] font-semibold mt-0.5">a.n. ${APP_CONFIG.DANA_NAME}</div>
-                     <button type="button" onclick="NF.copy('${APP_CONFIG.DANA_NUMBER}','Nomor DANA disalin')" class="mt-2 px-3 py-1 rounded-lg btn-ghost text-[11px] font-bold">Salin Nomor</button>
-                   </div>`}
-            </div>
-            <button type="button" onclick="NF.confirmPayment()" class="w-full py-3.5 text-sm btn-primary">
-              Konfirmasi Sudah Bayar
-            </button>
-          </div>`);
-      },
-
-      confirmPayment: () => {
-        ui.topups.unshift({ method: ui.payMethod, amount: ui.topupAmount, status: "Menunggu Verifikasi", time: nowTime() });
-        closeModal();
-        toast("Konfirmasi dikirim! Admin akan segera memverifikasi pembayaran Anda.", "success");
-        NF.nav("history");
-        NF.setHistoryTab("topup");
-      },
-
-      setHistoryTab: (t) => { ui.historyTab = t; render(); },
-      regenApiKey: () => { ui.apiKey = "nf_live_" + Math.random().toString(36).slice(2, 18); render(); toast("API Key baru dibuat."); },
-
-      submitBot: (e) => {
-        e.preventDefault();
-        const input = document.getElementById("bot-input");
-        const val = input?.value?.trim();
-        if (!val) return;
-        input.value = "";
-        NF.sendBot(val);
-      },
-
-      sendBot: (text) => {
-        ui.chatMessages.push({ from: "user", text, time: nowTime() });
-        ui.botTyping = true;
-        renderBotDOM();
-        setTimeout(() => {
-          const q = text.toLowerCase();
-          let reply = "Terima kasih sudah menghubungi FasBot! Untuk penanganan cepat, silakan hubungi WhatsApp Admin atau Telegram CS di atas.";
-          if (q.includes("top up") || q.includes("deposit")) reply = `Minimal top up ${rp(APP_CONFIG.MIN_DEPOSIT)} via QRIS atau DANA. Buka menu Top Up, pilih nominal, lalu klik Konfirmasi Sudah Bayar.`;
-          else if (q.includes("otp")) reply = `Jika OTP belum masuk dalam ${APP_CONFIG.REFUND_MINUTES} menit, saldo otomatis kembali 100% tanpa potongan.`;
-          else if (q.includes("saldo")) reply = `Saldo Anda saat ini: ${rp(ui.user?.balance || 0)}.`;
-          else if (q.includes("admin")) reply = `WhatsApp Admin: wa.me/${APP_CONFIG.WA_NUMBER} • Telegram: @${APP_CONFIG.TG_USERNAME}`;
-          ui.botTyping = false;
-          ui.chatMessages.push({ from: "bot", text: reply, time: nowTime() });
-          renderBotDOM();
-        }, 900);
-      },
-    };
-
-    window.NF = NF;
-    window.ui = ui;
-
-    window.onload = () => {
-      render();
-      setInterval(() => {
-        if (ui.viewMode === "app" && ui.route === "dashboard") {
-          ui.slideIdx = (ui.slideIdx + 1) % 3;
-          render();
-        }
-      }, 6000);
-    };
-  </script>
+<body>
+<div style="max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:90px">
+
+<header style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;position:sticky;top:0;background:rgba(7,11,9,.96);backdrop-filter:blur(12px);z-index:50;border-bottom:1px solid rgba(255,255,255,.05)">
+  <div style="display:flex;gap:10px;align-items:center">
+    <button id="btn-hamburger" onclick="toggleSidebar()" style="display:none;background:none;border:none;color:#fff;font-size:20px;cursor:pointer">☰</button>
+    <div class="logo-box" onclick="goTab('landing')">N</div>
+    <div onclick="goTab('landing')" style="cursor:pointer"><div style="font-weight:900;font-size:13px;letter-spacing:.5px">NOKOSFASTER</div><div style="font-size:11px;color:#10B981;display:flex;gap:4px;align-items:center"><span class="dot" style="width:6px;height:6px"></span> 10 Server Online</div></div>
+  </div>
+  <div id="header-right-logged" style="display:none;gap:10px;align-items:center">
+    <button onclick="toggleTheme()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px">☀️</button>
+    <button onclick="openNotif()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;position:relative">🔔<span id="notif-dot" style="position:absolute;top:6px;right:7px;width:8px;height:8px;background:#EF4444;border-radius:50%;border:2px solid #070B09"></span></button>
+    <div id="header-avatar" style="width:32px;height:32px;background:linear-gradient(135deg,#10B981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;cursor:pointer" onclick="goTab('home')">U</div>
+  </div>
+  <div id="header-right-guest" style="display:flex;gap:8px;align-items:center">
+    <button onclick="toggleTheme()" style="background:none;border:none;font-size:16px;cursor:pointer">☀️</button>
+    <button onclick="openAuth('masuk')" style="background:#10B981;border:none;color:#fff;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer">Masuk</button>
+  </div>
+</header>
+
+<!-- SIDEBAR - EMOJI SVG (ICON GARIS, BUKAN EMOJI UNICODE) -->
+<div id="sidebar" class="hidden" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.65)" onclick="toggleSidebar()">
+<div style="width:300px;height:100%;background:#0B120F;padding:16px;overflow:auto;animation:slideInLeft .3s ease" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="logo-box" style="width:32px;height:32px;font-size:16px">N</div><div><div style="font-weight:900">NOKOSFASTER</div><div style="font-size:11px;color:#8A9A92">nokosfaster.my.id</div></div></div><button onclick="toggleSidebar()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>
+  <div style="display:flex;gap:10px;align-items:center;background:#111816;border-radius:14px;padding:12px;margin-top:16px"><div style="width:38px;height:38px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800" id="side-avatar">B</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="side-name">budisanto</div><div style="font-size:11px;color:#8A9A92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="side-email">budisanto@gmail.com</div></div><span id="side-role" style="font-size:10px;background:#10B981;padding:3px 8px;border-radius:99px;font-weight:700;flex-shrink:0">USER</span></div>
+  <div style="font-size:11px;color:#6B7A72;margin:16px 0 8px">MENU UTAMA</div>
+  <div id="sidebar-menu" style="display:flex;flex-direction:column;gap:2px"></div>
+  <div id="admin-section" class="hidden">
+    <div style="font-size:11px;color:#F59E0B;margin:16px 0 8px">PANEL ADMIN (KHUSUS ADMIN)</div>
+    <div style="background:linear-gradient(135deg,#2A1A00,#1A1200);border:1px solid rgba(245,158,11,.3);border-radius:14px;padding:12px">
+      <button onclick="openAdmin()" style="width:100%;background:#F59E0B;border:none;color:#000;padding:11px;border-radius:10px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Buka Panel Admin</button>
+      <div style="font-size:11px;color:#FCD34D;margin-top:8px;line-height:1.5">Kelola Top Up, Order, User, Harga 5sim & Broadcast Telegram.</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#6B7A72;margin:16px 0 8px">KOMUNITAS & INFO</div>
+  <button class="side-btn" onclick="goTab('bantuan');toggleSidebar()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9A92" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg> Cara Order & FAQ</button>
+  <button class="side-btn" onclick="openTelegram()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9A92" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> Grup Telegram</button>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn-green" style="flex:1;padding:11px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="openWA()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WA Admin</button><button class="btn-dark" style="flex:1;padding:11px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="openTelegram()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> Telegram</button></div>
+  <button style="width:100%;margin-top:10px;background:#1A2420;border:none;color:#fff;padding:11px;border-radius:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button>
+</div></div>
+
+<!-- NOTIF -->
+<div id="notif-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding-top:70px" onclick="closeNotif()">
+<div style="width:calc(100% - 28px);max-width:450px;background:#111816;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;animation:pop .25s ease" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Notifikasi</b><button onclick="closeNotif()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+    <div style="background:#0F1512;border-radius:12px;padding:12px;display:flex;gap:10px"><div class="icon-box" style="width:34px;height:34px">✓</div><div><b style="font-size:13px">Selamat Datang di NOKOSFASTER!</b><div style="font-size:12px;color:#8A9A92">Akun kamu berhasil dibuat. Top up saldo untuk mulai beli nomor.</div><div style="font-size:11px;color:#10B981;margin-top:4px">Baru saja • Belum dibaca</div></div></div>
+    <div style="background:#0F1512;border-radius:12px;padding:12px;display:flex;gap:10px"><div class="icon-box" style="width:34px;height:34px">↗</div><div><b style="font-size:13px">10 Server Online</b><div style="font-size:12px;color:#8A9A92">Semua server S1-S10 operasional normal.</div><div style="font-size:11px;color:#8A9A92;margin-top:4px">1 jam lalu</div></div></div>
+  </div>
+  <button onclick="markRead()" style="width:100%;background:#1A2420;border:none;color:#fff;padding:11px;border-radius:10px;margin-top:12px;font-weight:700;cursor:pointer">Tandai Semua Dibaca</button>
+</div></div>
+
+<!-- LANDING - ROKET KELIATAN, DI BELAKANG -->
+<div id="page-landing" class="landing-bg" style="padding:14px 14px 0;min-height:calc(100vh - 60px)">
+  <!-- ROKET SVG GEDE - OPACITY 22% + GLOW, KELIATAN JELAS TAPI DI BELAKANG -->
+  <div class="rocket-bg">
+    <svg viewBox="0 0 300 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+      <ellipse cx="150" cy="850" rx="90" ry="18" fill="#10B981" opacity=".3"/>
+      <path d="M150 20 C220 110 235 220 228 320 L195 355 L105 355 L72 320 C65 220 80 110 150 20 Z" fill="url(#rg)" stroke="#34D399" stroke-width="2"/>
+      <circle cx="150" cy="170" r="42" fill="#070B09" stroke="#34D399" stroke-width="3"/>
+      <circle cx="150" cy="170" r="18" fill="#34D399"/>
+      <path d="M105 355 L75 430 L135 395 Z" fill="#F59E0B"/>
+      <path d="M195 355 L225 430 L165 395 Z" fill="#F59E0B"/>
+      <path d="M135 395 L150 470 L165 395 Z" fill="#EF4444"/>
+      <circle cx="40" cy="120" r="4" fill="#fff"/><circle cx="260" cy="200" r="3" fill="#fff"/><circle cx="30" cy="450" r="3" fill="#fff"/><circle cx="270" cy="500" r="4" fill="#fff"/><circle cx="60" cy="650" r="3" fill="#fff"/><circle cx="250" cy="700" r="3" fill="#fff"/>
+    </svg>
+  </div>
+
+  <div class="landing-content">
+    <div class="anim1" style="display:inline-flex;gap:6px;align-items:center;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:7px 12px;border-radius:99px;font-size:11px;font-weight:600;color:#10B981"><span class="dot"></span> 200+ Negara • 10 Rute Server • Auto-Refund 100%</div>
+    <h1 class="anim2" style="font-size:32px;font-weight:900;line-height:1.15;margin:14px 0 10px">Verifikasi OTP Lebih<br><span style="color:#10B981">Cepat, Aman &amp; Instan.</span></h1>
+    <p class="anim3" style="font-size:13px;color:#9AB0A4;line-height:1.6;margin:0">Platform nomor virtual profesional untuk SMS OTP sekali pakai, sewa nomor jangka panjang, dan email OTP sementara.</p>
+    <button class="btn-green anim3" style="width:100%;padding:14px;margin-top:18px;font-size:14px" onclick="openAuth('daftar')">Buat Akun Gratis</button>
+    <button class="btn-dark anim3" style="width:100%;padding:14px;margin-top:10px;font-size:14px" onclick="showHarga()">Lihat Daftar Harga</button>
+    <div class="anim4" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px">
+      <div><div style="font-size:22px;font-weight:900">200+</div><div style="font-size:11px;color:#8A9A92">Negara aktif</div></div>
+      <div><div style="font-size:22px;font-weight:900">10 Rute</div><div style="font-size:11px;color:#8A9A92">Server S1-S10</div></div>
+      <div><div style="font-size:22px;font-weight:900">24/7</div><div style="font-size:11px;color:#8A9A92">Otomatis & CS</div></div>
+    </div>
+    <div class="anim5" style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+      <div class="card" style="padding:16px;display:flex;gap:12px;background:rgba(17,24,22,.82)"><div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div><div><b style="font-size:14px">Katalog Live</b><div style="font-size:12px;color:#8A9A92;margin-top:2px;line-height:1.5">Daftar harga real-time untuk 44 aplikasi populer di 10 rute server.</div></div></div>
+      <div class="card" style="padding:16px;display:flex;gap:12px;background:rgba(17,24,22,.82)"><div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div><div><b style="font-size:14px">Auto-Refund 100%</b><div style="font-size:12px;color:#8A9A92;margin-top:2px;line-height:1.5">Saldo otomatis kembali jika kode OTP tidak masuk dalam 20 menit.</div></div></div>
+      <div class="card" style="padding:16px;display:flex;gap:12px;background:rgba(17,24,22,.82)"><div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div><div><b style="font-size:14px">Pembayaran Simpel</b><div style="font-size:12px;color:#8A9A92;margin-top:2px;line-height:1.5">Khusus QRIS & DANA, cepat dan praktis.</div></div></div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#6B7A72;margin:22px 0 10px">© 2026 NOKOSFASTER • <a href="#" onclick="openWA();return false">WhatsApp</a> • <a href="#" onclick="openTelegram();return false">Telegram</a></div>
+  </div>
+</div>
+
+<!-- AUTH - MATA SVG -->
+<div id="page-auth" class="hidden" style="padding:0 14px;animation:pop .35s ease">
+  <button onclick="goTab('landing')" style="background:none;border:none;color:#fff;font-size:13px;cursor:pointer;padding:6px 0">← Kembali</button>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="logo-box" style="width:38px;height:38px">N</div><div><b id="auth-title" style="font-size:18px">Buat Akun Baru</b><div style="font-size:11px;color:#8A9A92">NOKOSFASTER • nokosfaster.my.id</div></div></div>
+  <div style="display:flex;gap:6px;background:#111816;border-radius:12px;padding:5px;margin-top:16px"><button id="tab-masuk" class="auth-tab" style="background:#1A2420;color:#fff" onclick="setAuthTab('masuk')">Masuk</button><button id="tab-daftar" class="auth-tab" style="background:#fff;color:#000" onclick="setAuthTab('daftar')">Daftar</button></div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+    <div id="field-nama"><label style="font-size:12px;font-weight:600">Nama Lengkap</label><input id="auth-nama" class="input" placeholder="Contoh: Budi Santoso" style="margin-top:6px"></div>
+    <div><label style="font-size:12px;font-weight:600">Alamat Email</label><input id="auth-email" class="input" placeholder="nama@email.com" style="margin-top:6px"></div>
+    <div><label style="font-size:12px;font-weight:600">Password</label><div style="position:relative"><input id="auth-pass" type="password" class="input" placeholder="Minimal 6 karakter" style="padding-right:44px"><button class="eye-btn" onclick="togglePass('auth-pass',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div id="field-konfirm"><label style="font-size:12px;font-weight:600">Konfirmasi Password</label><div style="position:relative"><input id="auth-pass2" type="password" class="input" placeholder="Ulangi password" style="padding-right:44px"><button class="eye-btn" onclick="togglePass('auth-pass2',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <label id="field-syarat" style="display:flex;gap:8px;font-size:12px;color:#9AB0A4;line-height:1.5;cursor:pointer"><input type="checkbox" checked style="accent-color:#10B981"> <span>Saya menyetujui <a href="#">Syarat & Ketentuan</a> layanan NOKOSFASTER.</span></label>
+    <button class="btn-green" style="padding:14px;font-size:14px" onclick="submitAuth()" id="auth-submit">Buat Akun Baru →</button>
+    <div style="text-align:center;font-size:11px;color:#6B7A72">ATAU</div>
+    <button class="btn-dark" style="padding:13px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="loginGoogle()"><img src="https://www.google.com/favicon.ico" style="width:18px;height:18px"> Lanjutkan dengan Google</button>
+    <div style="text-align:center;font-size:12px;color:#8A9A92" id="auth-switch">Sudah punya akun? <a href="#" onclick="setAuthTab('masuk');return false">Masuk di sini</a></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="hidden" style="padding:0 14px">
+  <div style="background:linear-gradient(135deg,#0E2A1F,#0A1F16);border:1px solid rgba(16,185,129,.3);border-radius:18px;padding:18px;margin-top:6px">
+    <div style="display:flex;gap:6px;align-items:center;font-size:12px;color:#10B981;font-weight:600"><span class="dot"></span> 10 Server Online • Operasional Normal</div>
+    <h1 style="font-size:22px;font-weight:900;margin:10px 0 4px" id="greeting">Selamat sore, budi</h1>
+    <p style="font-size:12px;color:#9AB0A4;margin:0">10 Rute Server Aktif — Pilih rute S1-S10 sesuai harga, kecepatan, atau tingkat sukses tertinggi.</p>
+    <p style="font-size:11px;color:#8A9A92;margin:8px 0 0">Auto-Refund 100% Otomatis — Saldo kembali jika OTP tidak masuk dalam 20 menit.</p>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn-dark" style="padding:10px 16px;font-size:13px" onclick="goTab('topup')">+ Top Up</button><button class="btn-green" style="padding:10px 16px;font-size:13px" onclick="goTab('beli')">Beli Nomor OTP</button></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <div class="card" style="padding:14px;min-height:96px"><div style="font-size:11px;color:#8A9A92">Order Aktif</div><div style="font-size:22px;font-weight:900;margin:4px 0" id="stat-order">0</div><div style="font-size:11px;color:#8A9A92">menunggu kode OTP</div></div>
+    <div class="card" style="padding:14px;min-height:96px"><div style="font-size:11px;color:#8A9A92">Total Transaksi</div><div style="font-size:22px;font-weight:900;margin:4px 0">0</div><div style="font-size:11px;color:#8A9A92">SMS, sewa & email</div></div>
+    <div class="card" style="padding:14px;min-height:96px"><div style="font-size:11px;color:#8A9A92">Saldo Tersedia</div><div style="font-size:20px;font-weight:900;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rp <span id="stat-saldo">0</span></div><div style="font-size:11px;color:#8A9A92">Saldo aman tersimpan</div></div>
+    <div class="card" style="padding:14px;min-height:96px"><div style="font-size:11px;color:#8A9A92">Komisi Referral</div><div style="font-size:20px;font-weight:900;margin:4px 0">Rp 0</div><div style="font-size:11px;color:#8A9A92">Dari ajak teman</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px"><b style="font-size:15px">Nomor Aktif Menunggu OTP</b><button style="background:none;border:none;color:#10B981;font-size:12px;font-weight:700;cursor:pointer" onclick="goTab('beli')">+ Pesan Baru</button></div>
+  <div class="card" style="padding:16px"><div id="active-box" style="font-size:13px;color:#8A9A92">Belum ada nomor aktif. Pesan nomor SMS OTP pertama Anda sekarang.</div></div>
+  <h3 style="font-size:15px;margin:18px 0 10px">Kesehatan 10 Server (S1-S10)</h3>
+  <div id="server-health" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+</div>
+
+<!-- BELI - TRENDING DIHAPUS TOTAL -->
+<div id="page-beli" class="hidden" style="padding:0 14px">
+  <h2 style="font-size:20px;font-weight:900;margin:6px 0 2px">Beli Nomor SMS OTP</h2>
+  <p style="font-size:12px;color:#8A9A92;margin:0 0 14px">Pilih aplikasi terlebih dahulu, lalu tentukan negara dan server.</p>
+  <div id="step1">
+    <div style="display:flex;gap:8px;align-items:center"><span style="width:22px;height:22px;background:#10B981;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">1</span><b style="font-size:14px">Pilih Aplikasi</b></div>
+    <p style="font-size:11px;color:#8A9A92;margin:4px 0 10px">6 aplikasi paling sering dipesan hari ini.</p>
+    <div style="display:flex;gap:6px;overflow:auto;padding-bottom:6px"><button class="chip active" onclick="filterCat('Semua',this)">Semua</button><button class="chip" onclick="filterCat('Pesan',this)">Pesan</button><button class="chip" onclick="filterCat('Belanja',this)">Belanja</button><button class="chip" onclick="filterCat('Sosmed',this)">Sosmed</button><button class="chip" onclick="filterCat('Keuangan',this)">Keuangan</button><button class="chip" onclick="filterCat('Akun',this)">Akun</button></div>
+    <input class="input" placeholder="Cari WhatsApp, Telegram, Netflix..." oninput="searchApp(this.value)" style="margin:10px 0">
+    <div id="app-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <button id="btn-all-apps" class="btn-dark" style="width:100%;padding:12px;margin-top:10px;font-size:13px" onclick="showAllApps()">Lihat Semua APK (44) →</button>
+    <button id="btn-hide-apps" class="btn-dark hidden" style="width:100%;padding:12px;margin-top:10px;font-size:13px" onclick="showTrending()">← Balik ke 6 Aplikasi</button>
+  </div>
+  <div id="step2" class="hidden">
+    <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><img id="sel-app-img" src="https://cdn.simpleicons.org/whatsapp" class="app-logo"><div><div style="font-size:10px;color:#10B981">LANGKAH 1 • APLIKASI DIPILIH</div><b id="sel-app-name">WhatsApp • Pesan</b></div></div><button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="backStep(1)">Ganti APK</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:16px"><span style="width:22px;height:22px;background:#10B981;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">2</span><b style="font-size:14px">Pilih Negara untuk <span id="sel-app-name2">WhatsApp</span></b></div>
+    <input class="input" placeholder="Cari negara atau +62..." oninput="searchCountry(this.value)" style="margin:10px 0">
+    <div id="country-list" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+  </div>
+  <div id="step3" class="hidden">
+    <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><div style="font-size:10px;color:#10B981">LANGKAH 1 • APLIKASI DIPILIH</div><b id="sel-app-name3">WhatsApp</b></div><button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="backStep(1)">Ganti APK</button></div>
+    <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:10px;color:#10B981">LANGKAH 2 • NEGARA DIPILIH</div><b id="sel-country-name">Indonesia (+62)</b></div><button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="backStep(2)">Ganti Negara</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:16px"><span style="width:22px;height:22px;background:#10B981;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">3</span><b style="font-size:14px">Pilih Server</b></div>
+    <div style="position:relative;margin-top:10px"><button class="input" style="text-align:left" onclick="toggleSort()">Urutkan: <span id="sort-label">Termurah</span> ▼</button><div id="sort-menu" class="hidden" style="position:absolute;top:48px;left:0;right:0;background:#1A2420;border:1px solid rgba(255,255,255,.1);border-radius:12px;z-index:20;overflow:hidden"><button onclick="setSort('Termurah')" style="width:100%;padding:12px;background:none;border:none;color:#fff;text-align:left">Urutkan: Termurah</button><button onclick="setSort('Sukses Tertinggi')" style="width:100%;padding:12px;background:none;border:none;color:#fff;text-align:left">Urutkan: Sukses Tertinggi</button><button onclick="setSort('Tercepat')" style="width:100%;padding:12px;background:none;border:none;color:#fff;text-align:left">Urutkan: Tercepat</button><button onclick="setSort('Stok Terbanyak')" style="width:100%;padding:12px;background:none;border:none;color:#fff;text-align:left">Urutkan: Stok Terbanyak</button></div></div>
+    <div id="server-list" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- TOPUP / RIWAYAT / BANTUAN -->
+<div id="page-topup" class="hidden" style="padding:0 14px"><h2 style="font-size:20px;font-weight:900">Top Up Saldo</h2><p style="font-size:12px;color:#8A9A92">Pembayaran khusus QRIS & DANA. Minimal deposit Rp 10.000.</p><div class="card" style="padding:16px;margin-top:12px"><div style="font-size:12px;color:#8A9A92">Saldo Aktif Saat Ini</div><div style="font-size:28px;font-weight:900">Rp <span id="topup-saldo">0</span></div></div><div style="font-size:13px;font-weight:700;margin:16px 0 8px">Pilih Metode Pembayaran</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button id="m-qris" class="card" style="padding:14px;text-align:left;cursor:pointer" onclick="setMethod('QRIS')"><b>QRIS</b><div style="font-size:11px;color:#8A9A92">Scan semua e-wallet</div></button><button id="m-dana" class="card" style="padding:14px;text-align:left;cursor:pointer;border:2px solid #10B981" onclick="setMethod('DANA')"><b>DANA ✓</b><div style="font-size:11px;color:#8A9A92">Transfer langsung</div></button></div><div style="font-size:13px;font-weight:700;margin:16px 0 8px">Pilih Nominal Deposit</div><div id="nominal-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"></div><input id="custom-nominal" class="input" value="10000" oninput="setNominal(this.value)" style="margin-top:10px"><div style="display:flex;justify-content:space-between;background:#111816;border-radius:12px;padding:14px;margin-top:10px"><span style="font-size:13px;color:#8A9A92">Total Pembayaran</span><b style="color:#10B981" id="total-bayar">Rp 10.000</b></div><button class="btn-green" style="width:100%;padding:14px;margin-top:12px" onclick="buatInvoice()">Buat Invoice <span id="invoice-method">DANA</span> →</button></div>
+<div id="page-riwayat" class="hidden" style="padding:0 14px"><h2 style="font-size:20px;font-weight:900">Riwayat Transaksi</h2><div style="display:flex;gap:6px;margin:12px 0"><button class="chip active" onclick="filterRiwayat(this)">SMS OTP</button><button class="chip" onclick="filterRiwayat(this)">Sewa</button><button class="chip" onclick="filterRiwayat(this)">Email</button><button class="chip" onclick="filterRiwayat(this)">Top Up</button></div><div id="riwayat-box" class="card" style="padding:20px;text-align:center;color:#8A9A92;font-size:13px">Belum ada riwayat transaksi pada kategori SMS OTP.</div></div>
+<div id="page-bantuan" class="hidden" style="padding:0 14px">
+  <h2 style="font-size:20px;font-weight:900">Pusat Bantuan</h2>
+  <p style="font-size:12px;color:#8A9A92">Hubungi Admin via WhatsApp/Telegram atau tanya langsung ke FasBot.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button class="card" style="padding:14px;text-align:left;cursor:pointer" onclick="openWA()"><b style="font-size:13px">WhatsApp Admin</b><div style="font-size:11px;color:#10B981">Respon Cepat 24/7</div></button><button class="card" style="padding:14px;text-align:left;cursor:pointer" onclick="openTelegram()"><b style="font-size:13px">Telegram CS</b><div style="font-size:11px;color:#10B981">@nokosfaster_cs</div></button></div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <div style="display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;background:linear-gradient(135deg,#10B981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">FB</div><div><b style="font-size:13px">FasBot</b><div style="font-size:11px;color:#10B981;display:flex;gap:4px;align-items:center"><span class="dot" style="width:6px;height:6px"></span> Online • Membalas otomatis</div></div><span style="margin-left:auto;font-size:11px;background:#10B981;padding:4px 8px;border-radius:99px;font-weight:700">AKTIF</span></div>
+    <div id="chat-box" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto"><div class="chat-msg" style="background:#1A2420;padding:10px 12px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:85%">Halo! Saya FasBot, asisten otomatis NOKOSFASTER. Ada yang bisa saya bantu hari ini?<div style="font-size:10px;color:#8A9A92;margin-top:4px">FasBot • Online</div></div></div>
+    <div style="display:flex;gap:6px;overflow:auto;margin-top:12px;padding-bottom:4px"><button class="chip" type="button" onclick="askBot('Cara top up')">Cara top up</button><button class="chip" type="button" onclick="askBot('OTP belum masuk')">OTP belum masuk</button><button class="chip" type="button" onclick="askBot('Cek saldo')">Cek saldo</button><button class="chip" type="button" onclick="askBot('Berapa harga?')">Berapa harga?</button></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="chat-input" class="input" placeholder="Tulis pertanyaan Anda..." autocomplete="off"><button type="button" class="btn-green" style="padding:11px 16px;width:auto;flex-shrink:0" onclick="handleSendChat()">Kirim</button></div>
+  </div>
+</div>
+<div id="page-admin" class="hidden" style="padding:0 14px"><h2 style="font-size:20px;font-weight:900">Panel Admin</h2><p style="font-size:12px;color:#8A9A92">Hanya admin yang bisa liat halaman ini.</p><div class="card" style="padding:16px;margin-top:12px"><b>Statistik Admin</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div style="background:#0F1512;padding:12px;border-radius:12px"><div style="font-size:11px;color:#8A9A92">Total User</div><b>0</b></div><div style="background:#0F1512;padding:12px;border-radius:12px"><div style="font-size:11px;color:#8A9A92">Order Hari Ini</div><b>0</b></div></div></div></div>
+<div id="page-lain" class="hidden" style="padding:0 14px"><h2 id="lain-title" style="font-size:20px;font-weight:900">Sewa Nomor</h2><div class="card" style="padding:20px;text-align:center;color:#8A9A92;font-size:13px">Fitur aktif di TAHAP 4.</div></div>
+
+</div>
+
+<!-- TASKBAR - EMOJI SVG (ICON GARIS, BUKAN EMOJI UNICODE) -->
+<nav id="bottom-nav" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#0B120F;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-around;z-index:60;max-width:480px;margin:0 auto">
+  <button class="tab active" onclick="goTab('home',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Home</button>
+  <button class="tab" onclick="goTab('beli',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Beli</button>
+  <button class="tab" onclick="goTab('topup',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0-6H9"/></svg>Top Up</button>
+  <button class="tab" onclick="goTab('riwayat',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Riwayat</button>
+  <button class="tab" onclick="goTab('bantuan',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Bantuan</button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const CONFIG={ADMIN_EMAIL:"pekingcing@gmail.com",FIVE_SIM_KEY:"",TG_TOKEN:"",WA:"6281234567890"};
+const firebaseConfig={apiKey:"AIzaSyBasGNJEPN63c50yVTCOKOZAfM4yKU_zEQ",authDomain:"nokosfaster.firebaseapp.com",projectId:"nokosfaster",storageBucket:"nokosfaster.firebasestorage.app",messagingSenderId:"1053115176525",appId:"1:1053115176525:web:ee22251b41642c051eae04"};
+const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFirestore(app); const provider=new GoogleAuthProvider();
+let currentUser=null, balance=0, isAdmin=false, authMode="daftar", selApp=null, selCountry=null, sortMode="Termurah", curMethod="DANA", curNominal=10000, showAll=false, currentCat="Semua";
+const APPS=[
+ {n:"WhatsApp",c:"Pesan",logo:"https://cdn.simpleicons.org/whatsapp/25D366",top:true},
+ {n:"Telegram",c:"Pesan",logo:"https://cdn.simpleicons.org/telegram/26A5E4",top:true},
+ {n:"Instagram",c:"Sosmed",logo:"https://cdn.simpleicons.org/instagram/E4405F",top:true},
+ {n:"TikTok",c:"Sosmed",logo:"https://cdn.simpleicons.org/tiktok/000000",top:true},
+ {n:"Shopee",c:"Belanja",logo:"https://cdn.simpleicons.org/shopee/EE4D2D",top:true},
+ {n:"Google",c:"Akun",logo:"https://cdn.simpleicons.org/google/4285F4",top:true},
+ {n:"LINE",c:"Pesan",logo:"https://cdn.simpleicons.org/line/00C300"},
+ {n:"Viber",c:"Pesan",logo:"https://cdn.simpleicons.org/viber/7360F4"},
+ {n:"WeChat",c:"Pesan",logo:"https://cdn.simpleicons.org/wechat/07C160"},
+ {n:"Signal",c:"Pesan",logo:"https://cdn.simpleicons.org/signal/3A76F0"},
+ {n:"Tokopedia",c:"Belanja",logo:"https://cdn.simpleicons.org/tokopedia/00AA5B"},
+ {n:"Lazada",c:"Belanja",logo:"https://cdn.simpleicons.org/lazada/0F156D"},
+ {n:"Bukalapak",c:"Belanja",logo:"https://cdn.simpleicons.org/bukalapak/E31E52"},
+ {n:"Blibli",c:"Belanja",logo:"https://cdn.simpleicons.org/blibli/0090D5"},
+ {n:"Amazon",c:"Belanja",logo:"https://cdn.simpleicons.org/amazon/FF9900"},
+ {n:"Facebook",c:"Sosmed",logo:"https://cdn.simpleicons.org/facebook/1877F2"},
+ {n:"X / Twitter",c:"Sosmed",logo:"https://cdn.simpleicons.org/x/000000"},
+ {n:"Threads",c:"Sosmed",logo:"https://cdn.simpleicons.org/threads/000000"},
+ {n:"Snapchat",c:"Sosmed",logo:"https://cdn.simpleicons.org/snapchat/FFFC00"},
+ {n:"Discord",c:"Sosmed",logo:"https://cdn.simpleicons.org/discord/5865F2"},
+ {n:"Reddit",c:"Sosmed",logo:"https://cdn.simpleicons.org/reddit/FF4500"},
+ {n:"DANA",c:"Keuangan",logo:"https://cdn.simpleicons.org/dana/118EEA"},
+ {n:"OVO",c:"Keuangan",logo:"https://cdn.simpleicons.org/ovo/4C3494"},
+ {n:"GoPay",c:"Keuangan",logo:"https://cdn.simpleicons.org/gopay/00AA13"},
+ {n:"ShopeePay",c:"Keuangan",logo:"https://cdn.simpleicons.org/shopeepay/EE4D2D"},
+ {n:"PayPal",c:"Keuangan",logo:"https://cdn.simpleicons.org/paypal/003087"},
+ {n:"Gojek",c:"Transport",logo:"https://cdn.simpleicons.org/gojek/00AA13"},
+ {n:"Grab",c:"Transport",logo:"https://cdn.simpleicons.org/grab/00B14F"},
+ {n:"Yahoo",c:"Akun",logo:"https://cdn.simpleicons.org/yahoo/6001D2"},
+ {n:"Microsoft",c:"Akun",logo:"https://cdn.simpleicons.org/microsoft/00A4EF"},
+ {n:"Apple ID",c:"Akun",logo:"https://cdn.simpleicons.org/apple/000000"},
+ {n:"Canva",c:"AI",logo:"https://cdn.simpleicons.org/canva/00C4CC"},
+ {n:"ChatGPT / OpenAI",c:"AI",logo:"https://cdn.simpleicons.org/openai/412991"},
+ {n:"Claude AI",c:"AI",logo:"https://cdn.simpleicons.org/claude/D97757"},
+ {n:"Perplexity",c:"AI",logo:"https://cdn.simpleicons.org/perplexity/20808D"},
+ {n:"Netflix",c:"Hiburan",logo:"https://cdn.simpleicons.org/netflix/E50914"},
+ {n:"Spotify",c:"Hiburan",logo:"https://cdn.simpleicons.org/spotify/1DB954"},
+ {n:"Steam",c:"Hiburan",logo:"https://cdn.simpleicons.org/steam/000000"},
+ {n:"Roblox",c:"Hiburan",logo:"https://cdn.simpleicons.org/roblox/000000"},
+ {n:"Indomaret / Klik",c:"Belanja",logo:"https://cdn.simpleicons.org/shopify/95BF47"},
+ {n:"Alfagift",c:"Belanja",logo:"https://cdn.simpleicons.org/aldi/00A651"},
+ {n:"LinkAja",c:"Keuangan",logo:"https://cdn.simpleicons.org/linkedin/0A66C2"},
+ {n:"Maxim",c:"Transport",logo:"https://cdn.simpleicons.org/bolt/F5C518"},
+ {n:"Traveloka",c:"Transport",logo:"https://cdn.simpleicons.org/airbnb/FF5A5F"},
+];
+const COUNTRIES=[
+ {n:"Amerika Serikat",code:"+1",flag:"us",price:2500,stock:980},{n:"Australia",code:"+61",flag:"au",price:2700,stock:410},{n:"Belanda",code:"+31",flag:"nl",price:2600,stock:370},{n:"Brasil",code:"+55",flag:"br",price:2000,stock:690},{n:"Filipina",code:"+63",flag:"ph",price:1950,stock:760},{n:"India",code:"+91",flag:"in",price:1700,stock:1450},{n:"Indonesia",code:"+62",flag:"id",price:1550,stock:1240},{n:"Inggris",code:"+44",flag:"gb",price:2600,stock:890},{n:"Jepang",code:"+81",flag:"jp",price:2050,stock:320},{n:"Jerman",code:"+49",flag:"de",price:2650,stock:490},{n:"Korea Selatan",code:"+82",flag:"kr",price:2850,stock:380},{n:"Malaysia",code:"+60",flag:"my",price:2050,stock:890},{n:"Prancis",code:"+33",flag:"fr",price:2550,stock:540},{n:"Rusia",code:"+7",flag:"ru",price:1750,stock:720},{n:"Singapura",code:"+65",flag:"sg",price:2300,stock:890},{n:"Thailand",code:"+66",flag:"th",price:2050,stock:890},
+];
+const SERVERS=[
+ {id:"S1",name:"Garuda Fast",price:1850,stock:558,succ:95,ms:95,star:5},{id:"S2",name:"Kilat Global",price:1750,stock:614,succ:91,ms:120,star:5},{id:"S3",name:"Nusantara Direct",price:1950,stock:502,succ:96,ms:85,star:5},{id:"S4",name:"Orbit Multi",price:1650,stock:698,succ:87,ms:155,star:4},{id:"S5",name:"Vortex Hemat",price:1550,stock:781,succ:82,ms:190,star:3},{id:"S6",name:"Aurora Prime",price:2050,stock:474,succ:94,ms:78,star:5},{id:"S7",name:"Metro Relay",price:1800,stock:586,succ:92,ms:110,star:4},{id:"S8",name:"Apex Carrier",price:2000,stock:630,succ:94,ms:92,star:4},{id:"S9",name:"Pulse Lite",price:1650,stock:725,succ:84,ms:175,star:4},{id:"S10",name:"Zenith Max",price:2150,stock:446,succ:98,ms:70,star:5},
+];
+const ICONS={
+  home:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+  beli:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+  sewa:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  email:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>',
+  topup:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0-6H9"/></svg>',
+  riwayat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
+  gift:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>',
+  api:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>',
+  help:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+};
+function getVisibleApps(){let list=APPS;if(currentCat!=="Semua")list=list.filter(a=>a.c===currentCat);if(!showAll&&currentCat==="Semua")list=list.filter(a=>a.top);return list}
+function renderHealth(){document.getElementById("server-health").innerHTML=SERVERS.map(s=>`<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">${s.id}</b><span class="dot"></span></div><div style="font-size:13px;font-weight:700;margin:4px 0">${s.name}</div><div style="font-size:11px;color:#8A9A92">Stok ${s.stock} • ${s.succ}% • ~${s.ms}ms</div></div>`).join("")}
+function renderApps(list){const toShow=list||getVisibleApps();document.getElementById("app-grid").innerHTML=toShow.map(a=>`<div class="app-card" onclick="pickApp('${a.n.replace(/'/g,"")}')"><img src="${a.logo}" class="app-logo" onerror="this.src='https://www.google.com/s2/favicons?domain=${a.n.toLowerCase().split(" ")[0]}.com&sz=64'"><div><div style="font-weight:700;font-size:13px">${a.n}</div><div style="font-size:11px;color:#8A9A92">${a.c}</div></div></div>`).join("");document.getElementById("btn-all-apps").classList.toggle("hidden",showAll&&currentCat==="Semua");document.getElementById("btn-hide-apps").classList.toggle("hidden",!(showAll&&currentCat==="Semua"))}
+function renderCountries(list=COUNTRIES){document.getElementById("country-list").innerHTML=list.map(c=>`<div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="pickCountry('${c.n}','${c.code}')"><div style="display:flex;gap:10px;align-items:center"><img src="https://flagcdn.com/w80/${c.flag}.png" class="flag"><div><b style="font-size:13px">${c.n} ${c.code}</b><div style="font-size:11px;color:#8A9A92">Stok ~${c.stock} nomor • 10 server siap</div></div></div><div style="text-align:right"><b style="color:#10B981">Rp ${c.price.toLocaleString("id-ID")}</b><div style="font-size:11px;color:#8A9A92">mulai dari</div></div></div>`).join("")}
+function renderServers(){let list=[...SERVERS];if(sortMode==="Termurah")list.sort((a,b)=>a.price-b.price);if(sortMode==="Sukses Tertinggi")list.sort((a,b)=>b.succ-a.succ);if(sortMode==="Tercepat")list.sort((a,b)=>a.ms-b.ms);if(sortMode==="Stok Terbanyak")list.sort((a,b)=>b.stock-a.stock);document.getElementById("server-list").innerHTML=list.map(s=>`<div style="background:#121B17;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:#8A9A92">${s.id}</div><b style="font-size:14px">${s.name}</b><div style="font-size:11px;color:#FFC107">${"★".repeat(s.star)}</div><div style="font-size:11px;color:#8A9A92">Stok ${s.stock} • ${s.succ}% sukses • ~${s.ms}ms</div></div><div style="text-align:right"><b style="color:#10B981">Rp ${s.price.toLocaleString("id-ID")}</b><br><button class="btn-green" style="padding:8px 16px;font-size:12px;margin-top:6px" onclick="buyServer('${s.id}')">Pesan</button></div></div>`).join("")}
+function renderNominal(){const noms=[10000,20000,50000,100000,300000,500000];document.getElementById("nominal-grid").innerHTML=noms.map(n=>`<button onclick="setNominal(${n})" style="padding:12px;border-radius:12px;background:${curNominal===n?"#fff":"#111816"};color:${curNominal===n?"#000":"#fff"};border:1px solid rgba(255,255,255,.1);font-weight:700;cursor:pointer;font-size:13px">Rp ${n.toLocaleString("id-ID")}</button>`).join("");document.getElementById("total-bayar").textContent="Rp "+curNominal.toLocaleString("id-ID")}
+function renderSidebar(){document.getElementById("admin-section").classList.toggle("hidden",!isAdmin);const menus=[["Dashboard","home","home"],["Beli SMS OTP","beli","beli"],["Sewa Nomor","lain","sewa"],["Email OTP","lain","email"],["Top Up Saldo","topup","topup"],["Riwayat","riwayat","riwayat"],["Bonus Referral","lain","gift"],["API & Reseller","lain","api"],["Bantuan","bantuan","help"]];let html="";if(isAdmin)html+=`<button onclick="goTab('admin');toggleSidebar()" style="text-align:left;background:#F59E0B;border:none;color:#000;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;width:100%">Panel Admin</button>`;html+=menus.map(m=>`<button class="side-btn ${m[1]==="home"?"active":""}" onclick="goTab('${m[1]}');toggleSidebar();${m[0]==="Sewa Nomor"?"setLain('Sewa Nomor')":""}${m[0]==="Email OTP"?"setLain('Email OTP')":""}${m[0]==="Bonus Referral"?"setLain('Bonus Referral')":""}${m[0]==="API & Reseller"?"setLain('API & Reseller')":""}">${ICONS[m[2]]} ${m[0]}</button>`).join("");document.getElementById("sidebar-menu").innerHTML=html}
+window.toggleSidebar=()=>{if(!currentUser)return openAuth('masuk');document.getElementById("sidebar").classList.toggle("hidden")};
+window.toggleTheme=()=>alert("Mode gelap sudah aktif. Light mode di TAHAP 8.");
+window.goTab=(t,el)=>{const needLogin=["home","beli","topup","riwayat","admin","lain"];if(needLogin.includes(t)&&!currentUser){openAuth('daftar');return}if(t==="admin"&&!isAdmin){alert("Hanya admin!");return}["landing","auth","home","beli","topup","riwayat","bantuan","admin","lain"].forEach(p=>document.getElementById("page-"+p).classList.add("hidden"));document.getElementById("page-"+t).classList.remove("hidden");document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));if(el)el.classList.add("active");window.scrollTo({top:0});if(t==="home")renderHealth();if(t==="beli"){showAll=false;currentCat="Semua";renderApps()}};
+window.setLain=(title)=>{document.getElementById("lain-title").textContent=title};
+window.openAuth=(mode)=>{setAuthTab(mode||"daftar");["landing","auth","home","beli","topup","riwayat","bantuan","admin","lain"].forEach(p=>document.getElementById("page-"+p).classList.add("hidden"));document.getElementById("page-auth").classList.remove("hidden");window.scrollTo({top:0})};
+window.setAuthTab=(mode)=>{authMode=mode;document.getElementById("tab-masuk").style.background=mode==="masuk"?"#fff":"#1A2420";document.getElementById("tab-masuk").style.color=mode==="masuk"?"#000":"#fff";document.getElementById("tab-daftar").style.background=mode==="daftar"?"#fff":"#1A2420";document.getElementById("tab-daftar").style.color=mode==="daftar"?"#000":"#fff";document.getElementById("auth-title").textContent=mode==="daftar"?"Buat Akun Baru":"Masuk ke Akun";document.getElementById("auth-submit").textContent=mode==="daftar"?"Buat Akun Baru →":"Masuk Sekarang →";document.getElementById("field-nama").classList.toggle("hidden",mode==="masuk");document.getElementById("field-konfirm").classList.toggle("hidden",mode==="masuk");document.getElementById("field-syarat").classList.toggle("hidden",mode==="masuk");document.getElementById("auth-switch").innerHTML=mode==="daftar"?`Sudah punya akun? <a href="#" onclick="setAuthTab('masuk');return false">Masuk di sini</a>`:`Belum punya akun? <a href="#" onclick="setAuthTab('daftar');return false">Daftar gratis</a>`};
+window.togglePass=(id,btn)=>{const el=document.getElementById(id);const show=el.type==="password";el.type=show?"text":"password";if(btn){btn.innerHTML=show?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';btn.style.color=show?"#10B981":"#8A9A92"}};
+window.showHarga=()=>{if(!currentUser){openAuth('daftar');return}goTab("beli")};
+window.openAdmin=()=>{if(!isAdmin)return alert("Hanya admin!");goTab("admin");toggleSidebar()};
+window.submitAuth=async()=>{const em=document.getElementById("auth-email").value.trim(),ps=document.getElementById("auth-pass").value;if(!em||!ps)return alert("Isi email & password");try{if(authMode==="daftar"){const ps2=document.getElementById("auth-pass2").value;if(ps!==ps2)return alert("Password tidak sama");await createUserWithEmailAndPassword(auth,em,ps)}else await signInWithEmailAndPassword(auth,em,ps)}catch(e){alert("Gagal: "+e.message)}};
+window.loginGoogle=async()=>{try{await signInWithPopup(auth,provider)}catch(e){alert("Login Google gagal: "+e.message)}};
+window.openNotif=()=>document.getElementById("notif-modal").classList.remove("hidden");
+window.closeNotif=()=>document.getElementById("notif-modal").classList.add("hidden");
+window.markRead=()=>{document.getElementById("notif-dot").style.display="none";closeNotif()};
+function updateUIAfterLogin(isLoggedIn){document.getElementById("btn-hamburger").style.display=isLoggedIn?"block":"none";document.getElementById("bottom-nav").style.display=isLoggedIn?"flex":"none";document.getElementById("header-right-logged").style.display=isLoggedIn?"flex":"none";document.getElementById("header-right-guest").style.display=isLoggedIn?"none":"flex";if(!isLoggedIn){["landing","auth","home","beli","topup","riwayat","bantuan","admin","lain"].forEach(p=>document.getElementById("page-"+p).classList.add("hidden"));document.getElementById("page-landing").classList.remove("hidden")}}
+window.filterCat=(cat,el)=>{currentCat=cat;showAll=false;document.querySelectorAll("#page-beli .chip").forEach(c=>c.classList.remove("active"));el.classList.add("active");renderApps()};
+window.searchApp=(q)=>{if(!q){renderApps();return}renderApps(APPS.filter(a=>a.n.toLowerCase().includes(q.toLowerCase())))};
+window.showAllApps=()=>{showAll=true;renderApps(APPS)};
+window.showTrending=()=>{showAll=false;currentCat="Semua";renderApps()};
+window.pickApp=(name)=>{selApp=APPS.find(a=>a.n===name);if(!selApp)return;document.getElementById("sel-app-name").textContent=selApp.n+" • "+selApp.c;document.getElementById("sel-app-name2").textContent=selApp.n;document.getElementById("sel-app-name3").textContent=selApp.n;document.getElementById("sel-app-img").src=selApp.logo;document.getElementById("step1").classList.add("hidden");document.getElementById("step2").classList.remove("hidden");renderCountries()};
+window.backStep=(n)=>{document.getElementById("step1").classList.toggle("hidden",n!==1);document.getElementById("step2").classList.toggle("hidden",n!==2);document.getElementById("step3").classList.toggle("hidden",n!==3)};
+window.searchCountry=(q)=>{renderCountries(COUNTRIES.filter(c=>c.n.toLowerCase().includes(q.toLowerCase())||c.code.includes(q)))};
+window.pickCountry=(name,code)=>{selCountry={name,code};document.getElementById("sel-country-name").textContent=name+" ("+code+")";document.getElementById("step2").classList.add("hidden");document.getElementById("step3").classList.remove("hidden");renderServers()};
+window.toggleSort=()=>document.getElementById("sort-menu").classList.toggle("hidden");
+window.setSort=(s)=>{sortMode=s;document.getElementById("sort-label").textContent=s;document.getElementById("sort-menu").classList.add("hidden");renderServers()};
+window.buyServer=(id)=>{const s=SERVERS.find(x=>x.id===id);if(balance<s.price)return alert(`Saldo kurang! Saldo Rp ${balance}. Top up dulu.`);if(!confirm(`Pesan ${selApp?selApp.n:""} - ${selCountry?.name||"Indonesia"} - ${s.name} Rp ${s.price.toLocaleString("id-ID")} ?`))return;balance-=s.price;updateSaldo();document.getElementById("stat-order").textContent="1";document.getElementById("active-box").innerHTML=`<div style="color:#fff"><b>${selApp?selApp.n:""} • ${s.name}</b><br><span style="font-size:18px;font-weight:900">+62 812-XXXX-XXXX</span><br><span style="color:#10B981">Menunggu OTP...</span></div>`;goTab("home")};
+window.setMethod=(m)=>{curMethod=m;document.getElementById("m-qris").style.border=m==="QRIS"?"2px solid #10B981":"1px solid rgba(255,255,255,.07)";document.getElementById("m-dana").style.border=m==="DANA"?"2px solid #10B981":"1px solid rgba(255,255,255,.07)";document.getElementById("invoice-method").textContent=m};
+window.setNominal=(v)=>{curNominal=Number(v)||10000;renderNominal();document.getElementById("custom-nominal").value=curNominal};
+window.buatInvoice=()=>{if(curNominal<10000)return alert("Minimal Rp 10.000");alert(`Invoice ${curMethod} Rp ${curNominal.toLocaleString("id-ID")} dibuat!`);goTab("riwayat")};
+window.filterRiwayat=(el)=>{document.querySelectorAll("#page-riwayat .chip").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("riwayat-box").textContent="Belum ada riwayat transaksi pada kategori "+el.textContent+"."};
+window.openWA=()=>window.open("https://wa.me/"+CONFIG.WA,"_blank");
+window.openTelegram=()=>window.open("https://t.me/nokosfaster_cs","_blank");
+let fasbotBusy=false;
+function getFasBotAnswer(q){const low=q.toLowerCase();if(low.includes("top up")||low.includes("topup"))return "Minimal top up Rp 10.000 via QRIS atau DANA. Buka menu Top Up → pilih nominal → Buat Invoice → Transfer → Saldo masuk setelah verifikasi.";if(low.includes("otp"))return "Jika OTP belum masuk dalam 20 menit, saldo otomatis kembali 100% tanpa potongan. Tenang aja, sistem kita auto-refund!";if(low.includes("saldo"))return `Saldo kamu saat ini Rp ${balance.toLocaleString("id-ID")}. Mau top up? Klik menu Top Up ya!`;if(low.includes("admin")||low.includes("hubungi"))return "Silakan hubungi WA Admin atau Telegram @nokosfaster_cs, respon cepat 24/7.";if(low.includes("harga")||low.includes("murah")||low.includes("berapa"))return "Harga mulai Rp 1.550 aja! WhatsApp mulai Rp 1.550, Telegram mulai Rp 795. Cek di menu Beli ya!";if(low.includes("halo")||low.includes("hai")||low.includes("hi"))return "Halo juga! Selamat datang di NOKOSFASTER. Mau beli nomor apa hari ini? WhatsApp? Telegram?";if(low.includes("cara")||low.includes("order")||low.includes("beli"))return "Cara beli: 1. Top Up saldo, 2. Beli → Pilih Aplikasi → Pilih Negara → Pilih Server, 3. Salin nomor, minta OTP di aplikasi, 4. OTP muncul otomatis di sini.";return "Halo! Saya FasBot. Coba tanya 'Cara top up', 'OTP belum masuk', 'Cek saldo', atau 'Berapa harga?'."}
+window.handleSendChat=()=>{const inp=document.getElementById("chat-input");const q=(inp.value||"").trim();if(!q){inp.focus();return}if(fasbotBusy)return;fasbotBusy=true;const box=document.getElementById("chat-box");box.innerHTML+=`<div class="chat-msg" style="background:#10B981;padding:10px 12px;border-radius:14px 14px 4px 14px;font-size:13px;margin-left:auto;max-width:85%">${q}</div>`;inp.value="";box.scrollTop=box.scrollHeight;const typingId="typing-"+Date.now();box.innerHTML+=`<div id="${typingId}" class="chat-msg" style="background:#1A2420;padding:12px 14px;border-radius:14px 14px 14px 4px;display:flex;gap:4px;align-items:center;width:fit-content"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span><span style="font-size:11px;color:#8A9A92;margin-left:4px">FasBot sedang mengetik...</span></div>`;box.scrollTop=box.scrollHeight;setTimeout(()=>{const t=document.getElementById(typingId);if(t)t.remove();const ans=getFasBotAnswer(q);box.innerHTML+=`<div class="chat-msg" style="background:#1A2420;padding:10px 12px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:85%">${ans}<div style="font-size:10px;color:#8A9A92;margin-top:4px">FasBot • Online</div></div>`;box.scrollTop=box.scrollHeight;fasbotBusy=false},1200)};
+window.askBot=(q)=>{document.getElementById("chat-input").value=q;window.handleSendChat()};
+window.sendChat=()=>window.handleSendChat();
+window.logout=async()=>{try{await signOut(auth)}catch(e){}location.reload()};
+function updateSaldo(){["stat-saldo","topup-saldo"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balance.toLocaleString("id-ID")});const h=new Date().getHours();const name=currentUser?currentUser.email.split("@")[0]:"budi";document.getElementById("greeting").textContent=`Selamat ${h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}, ${name}`}
+setTimeout(()=>{const inp=document.getElementById("chat-input");if(inp&&!inp.dataset.bound){inp.dataset.bound="1";inp.addEventListener("keydown",(e)=>{if(e.key==="Enter"){e.preventDefault();window.handleSendChat()}})}},500);
+onAuthStateChanged(auth,async(user)=>{currentUser=user;if(user){isAdmin=user.email===CONFIG.ADMIN_EMAIL;const ref=doc(db,"users",user.uid);const s=await getDoc(ref);if(!s.exists())await setDoc(ref,{email:user.email,balance:0,createdAt:new Date(),role:isAdmin?"admin":"user"});else balance=s.data().balance||0;document.getElementById("side-name").textContent=user.email.split("@")[0];document.getElementById("side-email").textContent=user.email;document.getElementById("side-role").textContent=isAdmin?"ADMIN":"USER";document.getElementById("side-role").style.background=isAdmin?"#F59E0B":"#10B981";document.getElementById("header-avatar").textContent=user.email[0].toUpperCase();document.getElementById("side-avatar").textContent=user.email[0].toUpperCase();renderSidebar();updateSaldo();updateUIAfterLogin(true);goTab("home")}else{isAdmin=false;balance=0;renderSidebar();updateUIAfterLogin(false)}});
+renderHealth(); renderApps(); renderCountries(); renderServers(); renderNominal(); renderSidebar(); setAuthTab("daftar"); updateUIAfterLogin(false);
+</script>
 </body>
 </html>
