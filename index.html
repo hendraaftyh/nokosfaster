@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -425,7 +426,6 @@
     .anim-star-2 { animation: starTwinkle 3.2s ease-in-out 0.8s infinite; }
     .anim-star-3 { animation: starTwinkle 2.9s ease-in-out 1.5s infinite; }
     .anim-orbit { stroke-dasharray: 8 10; animation: orbitDash 8s linear infinite; }
-    .hero-flyby-rocket { animation: flybyDiag 11s linear infinite; }
 
     /* Typing dots FasBot */
     @keyframes typingBounce {
@@ -473,7 +473,7 @@
     // =========================================================================
     const APP_CONFIG = {
       BRAND: "NOKOSFASTER",
-      DOMAIN: "nokosfaster.id",
+      DOMAIN: "nokosfaster.my.id",
       ADMIN_EMAIL: "pekingcing@gmail.com",
       DANA_NUMBER: "081234567890",
       DANA_NAME: "NOKOSFASTER OFFICIAL",
@@ -481,6 +481,9 @@
       TG_USERNAME: "nokosfaster_cs",
       MIN_DEPOSIT: 10000,
       REFUND_MINUTES: 20,
+      GOOGLE_CLIENT_ID: "", // Isi dengan Google OAuth Client ID resmi Anda dari Google Cloud Console
+      PROVIDER_API_URL: "",
+      PROVIDER_API_KEY: "",
     };
 
     const PRESET_DEPOSITS = [10000, 20000, 50000, 100000, 300000, 500000];
@@ -581,7 +584,6 @@
       animateRoute: false,
       user: null,
       slideIdx: 0,
-      faqOpen: -1,
       showAllServices: false,
       servicePickerOpen: true,
       countryPickerOpen: true,
@@ -603,8 +605,8 @@
       emails: [],
       topups: [],
       usersList: [
-        { name: "Admin Pekingcing", email: "pekingcing@gmail.com", balance: 0, isAdmin: true },
-        { name: "Budi Santoso", email: "budi@example.com", balance: 25000, isAdmin: false },
+        { name: "Admin Pekingcing", email: "pekingcing@gmail.com", password: "", balance: 0, isAdmin: true },
+        { name: "Budi Santoso", email: "budi@example.com", password: "", balance: 25000, isAdmin: false },
       ],
       botTyping: false,
       chatMessages: [
@@ -687,6 +689,9 @@
               <div><label class="block text-xs font-bold mb-1">Telegram CS</label><input value="${APP_CONFIG.TG_USERNAME}" onchange="NF.updateConfig('TG_USERNAME',this.value)" class="input-field" /></div>
               <div><label class="block text-xs font-bold mb-1">Minimal Deposit (Rp)</label><input type="number" value="${APP_CONFIG.MIN_DEPOSIT}" onchange="NF.updateConfig('MIN_DEPOSIT', Number(this.value) || 10000)" class="input-field" /></div>
               <div><label class="block text-xs font-bold mb-1">Waktu Auto-Refund (Menit)</label><input type="number" value="${APP_CONFIG.REFUND_MINUTES}" onchange="NF.updateConfig('REFUND_MINUTES', Number(this.value) || 20)" class="input-field" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">Google OAuth Client ID (Login Google Otomatis)</label><input value="${esc(APP_CONFIG.GOOGLE_CLIENT_ID)}" placeholder="xxxx-xxxx.apps.googleusercontent.com" onchange="NF.updateConfig('GOOGLE_CLIENT_ID',this.value)" class="input-field font-mono text-xs" /></div>
+              <div><label class="block text-xs font-bold mb-1">Base URL Provider API (Otomatis)</label><input value="${esc(APP_CONFIG.PROVIDER_API_URL)}" placeholder="https://api.provider-otp.com/v1" onchange="NF.updateConfig('PROVIDER_API_URL',this.value)" class="input-field font-mono text-xs" /></div>
+              <div><label class="block text-xs font-bold mb-1">API Key Provider</label><input type="password" value="${esc(APP_CONFIG.PROVIDER_API_KEY)}" placeholder="Tempel API Key dari web supplier" onchange="NF.updateConfig('PROVIDER_API_KEY',this.value)" class="input-field font-mono text-xs" /></div>
             </div>
             <div class="pt-3 border-t border-[var(--border)]">
               <div class="flex items-center justify-between mb-2">
@@ -1058,7 +1063,6 @@ service cloud.firestore {
             <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
               <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
             </button>
-            <button type="button" onclick="NF.openAuth('register')" class="px-4 py-2 rounded-xl text-xs btn-ink">Daftar</button>
           </div>
         </header>
 
@@ -1093,8 +1097,8 @@ service cloud.firestore {
               Platform nomor virtual profesional untuk <strong>SMS OTP sekali pakai</strong>, <strong>sewa nomor jangka panjang</strong>, dan <strong>email OTP sementara</strong>.
             </p>
             <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-              <button type="button" onclick="NF.openAuth('register')" class="px-6 py-3.5 text-sm btn-primary flex items-center justify-center gap-2">
-                Buat Akun Gratis <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <button type="button" onclick="NF.openAuth('register')" class="px-6 py-3.5 text-sm btn-primary flex items-center justify-center">
+                Buat Akun Gratis
               </button>
               <button type="button" onclick="NF.openAuth('login')" class="px-6 py-3.5 text-sm btn-ghost font-bold">
                 Lihat Daftar Harga
@@ -1138,27 +1142,78 @@ service cloud.firestore {
     // =========================================================================
     const renderAuth = () => `
       <div class="min-h-screen flex items-center justify-center p-4">
-        <div class="w-full max-w-md card p-6 space-y-5">
+        <div class="w-full max-w-md card p-6 sm:p-7 space-y-5">
           <div class="flex items-center justify-between">
-            <button type="button" onclick="NF.goLanding()" class="flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)]">
+            <button type="button" onclick="NF.goLanding()" class="flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
               <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali
             </button>
-            <button type="button" onclick="NF.toggleTheme()" class="w-8 h-8 rounded-lg btn-ghost flex items-center justify-center">
+            <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-8 h-8 rounded-lg btn-ghost flex items-center justify-center">
               <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
             </button>
           </div>
-          <div>
-            <h1 class="text-2xl font-black tracking-tight">${ui.authTab === "login" ? "Masuk ke Akun" : "Buat Akun Baru"}</h1>
-            <p class="text-xs text-[var(--text-muted)] mt-1">Akses seluruh layanan ${APP_CONFIG.BRAND} dalam satu workspace.</p>
+
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-base shadow-lg">N</div>
+            <div>
+              <h1 class="text-xl font-black tracking-tight leading-tight">${ui.authTab === "login" ? "Masuk ke Akun" : "Buat Akun Baru"}</h1>
+              <p class="text-[11.5px] text-[var(--text-muted)]">${APP_CONFIG.BRAND} • ${APP_CONFIG.DOMAIN}</p>
+            </div>
           </div>
+
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)]">
             <button type="button" onclick="NF.switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold transition-all ${ui.authTab === "login" ? "btn-ink" : "text-[var(--text-muted)]"}">Masuk</button>
             <button type="button" onclick="NF.switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold transition-all ${ui.authTab === "register" ? "btn-ink" : "text-[var(--text-muted)]"}">Daftar</button>
           </div>
+
           <form onsubmit="NF.submitAuth(event)" class="space-y-3">
-            ${ui.authTab === "register" ? `<input id="auth-name" type="text" required placeholder="Nama Lengkap" class="input-field" />` : ""}
-            <input id="auth-email" type="email" required placeholder="Alamat Email" class="input-field" />
-            <input id="auth-pass" type="password" required minlength="6" placeholder="Password (min. 6 karakter)" class="input-field" />
+            ${ui.authTab === "register" ? `
+              <div>
+                <label for="auth-name" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Nama Lengkap</label>
+                <input id="auth-name" type="text" required placeholder="Contoh: Budi Santoso" class="input-field" />
+              </div>` : ""}
+
+            <div>
+              <label for="auth-email" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Alamat Email</label>
+              <input id="auth-email" type="email" required placeholder="nama@email.com" class="input-field" />
+            </div>
+
+            <div>
+              <label for="auth-pass" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Password</label>
+              <div class="relative">
+                <input id="auth-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="input-field pr-10" />
+                <button type="button" onclick="NF.togglePassVis('auth-pass', this)" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] opacity-70 hover:opacity-100 transition-all">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            ${ui.authTab === "register" ? `
+              <div>
+                <label for="auth-pass2" class="block text-[11px] font-bold text-[var(--text-secondary)] mb-1">Konfirmasi Password</label>
+                <div class="relative">
+                  <input id="auth-pass2" type="password" required minlength="6" placeholder="Ulangi password" class="input-field pr-10" />
+                  <button type="button" onclick="NF.togglePassVis('auth-pass2', this)" aria-label="Tampilkan atau sembunyikan konfirmasi password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] opacity-70 hover:opacity-100 transition-all">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <label class="flex items-start gap-2 pt-0.5 text-[11px] text-[var(--text-muted)] cursor-pointer select-none">
+                <input id="auth-agree" type="checkbox" required checked class="mt-0.5 accent-emerald-500 rounded" />
+                <span>Saya menyetujui <span class="text-emerald-400 font-semibold">Syarat & Ketentuan</span> layanan ${APP_CONFIG.BRAND}.</span>
+              </label>` : ""}
+
+            <button type="submit" class="w-full py-3 mt-1 text-sm btn-primary flex items-center justify-center gap-2">
+              <span>${ui.authTab === "login" ? "Masuk Sekarang" : "Buat Akun Baru"}</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <div class="relative flex items-center py-0.5">
+            <div class="flex-grow border-t border-[var(--border)]"></div>
+            <span class="px-3 text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">atau</span>
+            <div class="flex-grow border-t border-[var(--border)]"></div>
+          </div>
+
           <button type="button" onclick="NF.googleLogin()" class="w-full py-3 rounded-xl btn-ghost text-xs font-bold flex items-center justify-center gap-2.5">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -1168,6 +1223,12 @@ service cloud.firestore {
             </svg>
             <span>Lanjutkan dengan Google</span>
           </button>
+
+          <p class="text-center text-[11.5px] text-[var(--text-muted)]">
+            ${ui.authTab === "login"
+              ? `Belum punya akun? <button type="button" onclick="NF.switchAuthTab('register')" class="text-emerald-400 font-bold hover:underline">Daftar gratis</button>`
+              : `Sudah punya akun? <button type="button" onclick="NF.switchAuthTab('login')" class="text-emerald-400 font-bold hover:underline">Masuk di sini</button>`}
+          </p>
         </div>
       </div>`;
 
@@ -1496,7 +1557,7 @@ service cloud.firestore {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="font-bold text-sm">Buat Alamat Email Baru</div>
-              <div class="text-xs text-[var(--text-muted)]">Domain aktif: @inbox.nokosfaster.id • Tarif Rp 1.000 / email</div>
+              <div class="text-xs text-[var(--text-muted)]">Domain aktif: @inbox.nokosfaster.my.id • Tarif Rp 1.000 / email</div>
             </div>
             <button type="button" onclick="NF.buyEmail()" class="px-5 py-2.5 text-xs btn-primary">Buat Email OTP</button>
           </div>
@@ -1746,9 +1807,6 @@ service cloud.firestore {
     // =========================================================================
     // (Dipindahkan ke versi lengkap di bagian atas script)
 
-    // =========================================================================
-    // 14. RENDER UTAMA
-    // =========================================================================
     const renderAppShell = () => {
       const views = {
         dashboard: renderDashboard,
@@ -1760,87 +1818,192 @@ service cloud.firestore {
         referral: renderReferral,
         api: renderApi,
         help: renderHelp,
-        admin: renderAdmin,
+        admin: () => (ui.user?.isAdmin ? renderAdmin() : renderDashboard()),
       };
-      const viewHtml = (views[ui.route] || renderDashboard)();
+      const viewFn = views[ui.route] || renderDashboard;
+      const viewHtml = viewFn();
+      const enterCls = ui.animateRoute ? "view-enter" : "";
+      ui.animateRoute = false;
+
       return `
         <div class="min-h-screen flex">
-          <!-- Sidebar Desktop -->
-          <aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[var(--surface)] border-r border-[var(--border)] p-4 sticky top-0 h-screen">
-            <div class="flex items-center gap-2.5 mb-6 px-1">
+          <aside class="hidden lg:flex w-64 shrink-0 flex-col sticky top-0 h-screen bg-[var(--surface)] border-r border-[var(--border)] p-4">
+            <div class="flex items-center gap-2.5 mb-5 px-1">
               <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black">N</div>
               <div>
-                <div class="font-extrabold text-sm tracking-tight">${APP_CONFIG.BRAND}</div>
-                <div class="text-[10.5px] text-emerald-400 font-semibold">${APP_CONFIG.DOMAIN}</div>
+                <div class="font-extrabold text-sm leading-none">${APP_CONFIG.BRAND}</div>
+                <div class="text-[10.5px] text-emerald-400 font-semibold mt-0.5">${APP_CONFIG.DOMAIN}</div>
               </div>
             </div>
             ${renderSidebarLinks(false)}
           </aside>
 
-          <!-- Main Area -->
-          <div class="flex-1 flex flex-col min-w-0">
+          <div class="flex-1 min-w-0 flex flex-col">
             <header class="sticky top-0 z-30 topbar-surface h-14 px-3.5 sm:px-6 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <button type="button" onclick="NF.openDrawer()" class="lg:hidden w-9 h-9 rounded-xl btn-ghost flex items-center justify-center shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="NF.openDrawer()" aria-label="Buka menu" class="lg:hidden w-9 h-9 rounded-xl btn-ghost flex items-center justify-center shrink-0">
                   <i data-lucide="menu" class="w-4 h-4"></i>
                 </button>
                 <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-sm shrink-0">N</div>
+                <div class="hidden sm:block font-extrabold text-sm truncate">${APP_CONFIG.BRAND}</div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="NF.nav('wallet')" class="px-3 py-1.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs font-extrabold text-emerald-400">
-                  ${rp(ui.user?.balance || 0)}
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="NF.nav('wallet')" class="h-9 px-3 rounded-xl btn-ghost text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+                  <span class="text-emerald-400">${rp(ui.user?.balance || 0)}</span>
                 </button>
                 <button type="button" onclick="NF.toggleTheme()" aria-label="Ganti tema" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
                   <i data-lucide="${ui.dark ? "sun" : "moon"}" class="w-4 h-4"></i>
                 </button>
-                <div class="w-8 h-8 rounded-full btn-ink flex items-center justify-center text-xs font-black">
+                <button type="button" onclick="NF.nav('help')" aria-label="Bantuan" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center">
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="NF.openDrawer()" aria-label="Profil" class="w-9 h-9 rounded-xl btn-ink flex items-center justify-center text-xs font-black">
                   ${esc((ui.user?.name || "U")[0].toUpperCase())}
-                </div>
+                </button>
               </div>
             </header>
 
-            <main class="flex-1 w-full max-w-6xl mx-auto px-3.5 pt-3.5 pb-6 sm:px-6 sm:pt-6 lg:pb-10">
-              <div class="${ui.animateRoute ? "view-enter" : ""}">${viewHtml}</div>
-              <div class="lg:hidden h-[calc(5.25rem+env(safe-area-inset-bottom,0px))]" aria-hidden="true"></div>
+            <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 pt-3.5 pb-6 sm:px-6 sm:pt-6 lg:pb-10">
+              <div class="${enterCls}">${viewHtml}</div>
+              <div class="lg:hidden" style="height: calc(5.25rem + env(safe-area-inset-bottom, 0px));"></div>
             </main>
           </div>
         </div>`;
     };
 
     const render = () => {
-      try {
-        document.documentElement.classList.toggle("dark", ui.dark);
-        const app = document.getElementById("app");
-        if (!app) return;
-        if (ui.viewMode === "landing") app.innerHTML = renderLanding();
-        else if (ui.viewMode === "auth") app.innerHTML = renderAuth();
-        else app.innerHTML = renderAppShell();
-
-        if (ui.viewMode === "app" && ui.route === "help") renderBotDOM();
-        renderMobileDock();
-        syncMobileDockVisibility();
-        refreshIcons();
-        ui.animateRoute = false;
-      } catch (err) {
-        console.error("Render error:", err);
-      }
+      const app = document.getElementById("app");
+      if (!app) return;
+      document.documentElement.classList.toggle("dark", ui.dark);
+      if (ui.viewMode === "landing") app.innerHTML = renderLanding();
+      else if (ui.viewMode === "auth") app.innerHTML = renderAuth();
+      else app.innerHTML = renderAppShell();
+      renderMobileDock();
+      syncMobileDockVisibility();
+      if (ui.viewMode === "app" && ui.route === "help") renderBotDOM();
+      refreshIcons();
     };
 
-    // =========================================================================
-    // 15. CONTROLLER GLOBAL (window.NF)
-    // =========================================================================
     const NF = {
       toggleTheme: () => { ui.dark = !ui.dark; render(); },
       goLanding: () => { ui.viewMode = "landing"; render(); },
       openAuth: (tab = "login") => { ui.authTab = tab; ui.viewMode = "auth"; render(); },
       switchAuthTab: (tab) => { ui.authTab = tab; render(); },
-      toggleFaq: (i) => { ui.faqOpen = ui.faqOpen === i ? -1 : i; render(); },
-      setSlide: (i) => { ui.slideIdx = i; render(); },
+      togglePassVis: (id, btn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const show = el.type === "password";
+        el.type = show ? "text" : "password";
+        btn.innerHTML = `<i data-lucide="${show ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      },
+      setAdminTab: (t) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        ui.adminTab = t;
+        render();
+      },
+      approveTopup: (idx) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const t = ui.topups[idx];
+        if (!t || t.status === "Berhasil") return;
+        t.status = "Berhasil";
+        if (ui.user) ui.user.balance += t.amount;
+        toast(`Top up ${rp(t.amount)} disetujui!`, "success");
+        render();
+      },
+      rejectTopup: (idx) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const t = ui.topups[idx];
+        if (!t || t.status === "Berhasil") return;
+        t.status = "Ditolak";
+        toast(`Top up ${rp(t.amount)} ditolak.`, "error");
+        render();
+      },
+      approveAllTopups: () => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        let count = 0;
+        let total = 0;
+        ui.topups.forEach((t) => {
+          if (t.status !== "Berhasil" && t.status !== "Ditolak") {
+            t.status = "Berhasil";
+            total += t.amount;
+            count++;
+          }
+        });
+        if (count > 0 && ui.user) ui.user.balance += total;
+        toast(`${count} top up (${rp(total)}) berhasil disetujui!`, "success");
+        render();
+      },
+      adminSendOtp: (idx) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const o = ui.orders[idx];
+        if (!o) return;
+        const code = String(Math.floor(100000 + Math.random() * 899999));
+        o.otp = code;
+        o.status = "OTP Diterima";
+        playOtpChime();
+        toast(`OTP ${code} terkirim ke ${o.phone}!`, "success");
+        render();
+      },
+      adminRefundOrder: (idx) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const o = ui.orders[idx];
+        if (!o || o.status !== "Menunggu OTP") return;
+        o.status = "Refund";
+        if (ui.user) ui.user.balance += o.price;
+        toast(`Order di-refund sebesar ${rp(o.price)}.`);
+        render();
+      },
+      adminAdjustUserBalance: (idx, delta) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const u = ui.usersList[idx];
+        if (!u) return;
+        u.balance = Math.max(0, (u.balance || 0) + delta);
+        if (ui.user && ui.user.email === u.email) {
+          ui.user.balance = Math.max(0, (ui.user.balance || 0) + delta);
+        }
+        toast(`Saldo ${u.name} disesuaikan (${delta >= 0 ? "+" : ""}${rp(delta)}).`, "success");
+        render();
+      },
+      adminAddSelfBalance: (amount) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        if (!ui.user) return;
+        ui.user.balance += amount;
+        toast(`Saldo admin ditambah ${rp(amount)}.`, "success");
+        render();
+      },
+      adminAddService: (e) => {
+        e.preventDefault();
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const name = document.getElementById("adm-svc-name")?.value?.trim();
+        const cat = document.getElementById("adm-svc-cat")?.value || "Akun";
+        const price = Math.max(500, Number(document.getElementById("adm-svc-price")?.value) || 1500);
+        if (!name) return;
+        const id = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10) + Math.floor(Math.random() * 99);
+        SERVICES.unshift({ id, name, cat, price, domain: name.toLowerCase().replace(/\s+/g, "") + ".com", slug: id, color: "#10B981" });
+        toast(`APK "${name}" ditambahkan ke katalog!`, "success");
+        render();
+      },
+      adminSendBroadcast: () => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        const msg = document.getElementById("adm-broadcast-msg")?.value?.trim();
+        if (!msg) return;
+        toast(`Broadcast: ${msg}`, "info");
+      },
+      updateConfig: (k, v) => {
+        if (!ui.user?.isAdmin) { toast("Akses ditolak.", "error"); return; }
+        APP_CONFIG[k] = v;
+        toast("Pengaturan diperbarui.");
+      },
       openDrawer, closeDrawer, closeModal,
       copy: copyText,
       copyRules: () => copyText(getFirestoreRules(), "Firestore Rules disalin!"),
 
       nav: (route) => {
+        if (route === "admin" && !ui.user?.isAdmin) {
+          toast("Akses ditolak. Halaman ini khusus Admin.", "error");
+          return;
+        }
         if (ui.user && ui.viewMode === "app" && ui.route === route) {
           const btn = document.querySelector(`.dock-btn[data-route="${route}"]`);
           if (btn) { btn.classList.remove("dock-btn-pop"); void btn.offsetWidth; btn.classList.add("dock-btn-pop"); }
@@ -1856,40 +2019,129 @@ service cloud.firestore {
 
       submitAuth: (e) => {
         e.preventDefault();
-        const email = document.getElementById("auth-email")?.value?.trim();
-        const name = document.getElementById("auth-name")?.value?.trim() || (email ? email.split("@")[0] : "Pengguna");
-        ui.user = {
-          uid: "usr-" + Date.now(),
-          name,
-          email,
-          balance: 0,
-          refCode: "NF" + Math.floor(1000 + Math.random() * 9000),
-          refBonus: 0,
-          isAdmin: isAdminEmail(email),
-        };
+        const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
+        const pass = document.getElementById("auth-pass")?.value || "";
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (!emailOk) {
+          toast("Format alamat email tidak valid.", "error");
+          return;
+        }
+        if (pass.length < 6) {
+          toast("Password minimal 6 karakter.", "error");
+          return;
+        }
+
+        if (ui.authTab === "register") {
+          const name = (document.getElementById("auth-name")?.value || "").trim();
+          const pass2 = document.getElementById("auth-pass2")?.value || "";
+          const agree = document.getElementById("auth-agree")?.checked;
+          if (name.length < 2) {
+            toast("Nama lengkap minimal 2 huruf.", "error");
+            return;
+          }
+          if (pass !== pass2) {
+            toast("Konfirmasi password tidak cocok.", "error");
+            return;
+          }
+          if (!agree) {
+            toast("Silakan setujui Syarat & Ketentuan terlebih dahulu.", "error");
+            return;
+          }
+          if (ui.usersList.some((u) => String(u.email).toLowerCase() === email)) {
+            toast("Email sudah terdaftar. Silakan masuk di tab Masuk.", "error");
+            return;
+          }
+          const newUser = {
+            uid: "usr-" + Date.now(),
+            name,
+            email,
+            password: pass,
+            balance: 0,
+            refCode: "NF" + Math.floor(1000 + Math.random() * 9000),
+            refBonus: 0,
+            isAdmin: isAdminEmail(email),
+          };
+          ui.usersList.push(newUser);
+          ui.user = newUser;
+          ui.viewMode = "app";
+          ui.route = "dashboard";
+          ui.animateRoute = true;
+          toast(`Akun berhasil dibuat! Selamat datang, ${name}.`, "success");
+          render();
+          return;
+        }
+
+        // Mode Masuk (Login): wajib email terdaftar & password cocok
+        const found = ui.usersList.find((u) => String(u.email).toLowerCase() === email);
+        if (!found) {
+          toast("Email belum terdaftar. Silakan daftar akun baru terlebih dahulu.", "error");
+          return;
+        }
+        if (found.password !== pass) {
+          toast("Password salah. Periksa kembali password Anda.", "error");
+          return;
+        }
+        ui.user = found;
         ui.viewMode = "app";
         ui.route = "dashboard";
         ui.animateRoute = true;
-        toast(`Selamat datang, ${name}!`);
+        toast(`Selamat datang kembali, ${found.name}!`, "success");
         render();
       },
 
       googleLogin: () => {
-        const email = "pekingcing@gmail.com";
-        ui.user = {
-          uid: "adm-google",
-          name: "Admin Pekingcing",
-          email,
-          balance: 0,
-          refCode: "NFADMIN",
-          refBonus: 0,
-          isAdmin: isAdminEmail(email),
-        };
-        ui.viewMode = "app";
-        ui.route = "dashboard";
-        ui.animateRoute = true;
-        toast("Berhasil masuk dengan Google!");
-        render();
+        const clientId = (APP_CONFIG.GOOGLE_CLIENT_ID || "").trim();
+        if (!clientId) {
+          toast("Google Client ID belum dipasang. Silakan isi di APP_CONFIG.GOOGLE_CLIENT_ID atau Panel Admin → Pengaturan.", "error");
+          return;
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          toast("SDK Google Sign-In sedang dimuat. Coba klik lagi beberapa detik.", "info");
+          return;
+        }
+        try {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (res) => NF.handleGoogleCredential(res),
+          });
+          window.google.accounts.id.prompt();
+        } catch (err) {
+          toast("Gagal membuka popup Google Sign-In. Pastikan domain sudah terdaftar di Google Cloud Console.", "error");
+        }
+      },
+
+      handleGoogleCredential: (response) => {
+        try {
+          const payload = JSON.parse(atob(response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          const email = String(payload.email || "").trim().toLowerCase();
+          const name = String(payload.name || email.split("@")[0]).trim();
+          if (!email) {
+            toast("Gagal membaca akun Google.", "error");
+            return;
+          }
+          let userObj = ui.usersList.find((u) => String(u.email).toLowerCase() === email);
+          if (!userObj) {
+            userObj = {
+              uid: "g-" + Date.now(),
+              name,
+              email,
+              password: "",
+              balance: 0,
+              refCode: "NF" + Math.floor(1000 + Math.random() * 9000),
+              refBonus: 0,
+              isAdmin: isAdminEmail(email),
+            };
+            ui.usersList.push(userObj);
+          }
+          ui.user = userObj;
+          ui.viewMode = "app";
+          ui.route = "dashboard";
+          ui.animateRoute = true;
+          toast(`Berhasil masuk dengan Google sebagai ${userObj.name}!`, "success");
+          render();
+        } catch {
+          toast("Token Google tidak valid.", "error");
+        }
       },
 
       logout: () => {
@@ -1954,7 +2206,7 @@ service cloud.firestore {
         const price = 1000;
         if ((ui.user?.balance || 0) < price) { toast("Saldo belum cukup, silakan Top Up.", "error"); NF.nav("wallet"); return; }
         ui.user.balance -= price;
-        const addr = `nf${Math.floor(10000 + Math.random() * 89999)}@inbox.nokosfaster.id`;
+        const addr = `nf${Math.floor(10000 + Math.random() * 89999)}@inbox.nokosfaster.my.id`;
         ui.emails.unshift({ address: addr, price, status: "Aktif", time: nowTime() });
         toast("Email OTP sementara berhasil dibuat!");
         render();
@@ -2008,87 +2260,6 @@ service cloud.firestore {
       },
 
       setHistoryTab: (t) => { ui.historyTab = t; render(); },
-      setAdminTab: (t) => { ui.adminTab = t; render(); },
-      approveTopup: (idx) => {
-        const t = ui.topups[idx];
-        if (!t || t.status === "Berhasil") return;
-        t.status = "Berhasil";
-        if (ui.user) ui.user.balance += t.amount;
-        toast(`Top up ${rp(t.amount)} disetujui!`, "success");
-        render();
-      },
-      rejectTopup: (idx) => {
-        const t = ui.topups[idx];
-        if (!t || t.status === "Berhasil") return;
-        t.status = "Ditolak";
-        toast(`Top up ${rp(t.amount)} ditolak.`, "error");
-        render();
-      },
-      approveAllTopups: () => {
-        let count = 0;
-        let total = 0;
-        ui.topups.forEach((t) => {
-          if (t.status !== "Berhasil" && t.status !== "Ditolak") {
-            t.status = "Berhasil";
-            total += t.amount;
-            count++;
-          }
-        });
-        if (count > 0 && ui.user) ui.user.balance += total;
-        toast(`${count} top up (${rp(total)}) berhasil disetujui!`, "success");
-        render();
-      },
-      adminSendOtp: (idx) => {
-        const o = ui.orders[idx];
-        if (!o) return;
-        const code = String(Math.floor(100000 + Math.random() * 899999));
-        o.otp = code;
-        o.status = "OTP Diterima";
-        playOtpChime();
-        toast(`OTP ${code} terkirim ke ${o.phone}!`, "success");
-        render();
-      },
-      adminRefundOrder: (idx) => {
-        const o = ui.orders[idx];
-        if (!o || o.status !== "Menunggu OTP") return;
-        o.status = "Refund";
-        if (ui.user) ui.user.balance += o.price;
-        toast(`Order di-refund sebesar ${rp(o.price)}.`);
-        render();
-      },
-      adminAdjustUserBalance: (idx, delta) => {
-        const u = ui.usersList[idx];
-        if (!u) return;
-        u.balance = Math.max(0, (u.balance || 0) + delta);
-        if (ui.user && ui.user.email === u.email) {
-          ui.user.balance = Math.max(0, (ui.user.balance || 0) + delta);
-        }
-        toast(`Saldo ${u.name} disesuaikan (${delta >= 0 ? "+" : ""}${rp(delta)}).`, "success");
-        render();
-      },
-      adminAddSelfBalance: (amount) => {
-        if (!ui.user) return;
-        ui.user.balance += amount;
-        toast(`Saldo admin ditambah ${rp(amount)}.`, "success");
-        render();
-      },
-      adminAddService: (e) => {
-        e.preventDefault();
-        const name = document.getElementById("adm-svc-name")?.value?.trim();
-        const cat = document.getElementById("adm-svc-cat")?.value || "Akun";
-        const price = Math.max(500, Number(document.getElementById("adm-svc-price")?.value) || 1500);
-        if (!name) return;
-        const id = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10) + Math.floor(Math.random() * 99);
-        SERVICES.unshift({ id, name, cat, price, domain: name.toLowerCase().replace(/\s+/g, "") + ".com", slug: id, color: "#10B981" });
-        toast(`APK "${name}" ditambahkan ke katalog!`, "success");
-        render();
-      },
-      adminSendBroadcast: () => {
-        const msg = document.getElementById("adm-broadcast-msg")?.value?.trim();
-        if (!msg) return;
-        toast(`Broadcast: ${msg}`, "info");
-      },
-      updateConfig: (k, v) => { APP_CONFIG[k] = v; toast("Pengaturan diperbarui."); },
       regenApiKey: () => { ui.apiKey = "nf_live_" + Math.random().toString(36).slice(2, 18); render(); toast("API Key baru dibuat."); },
 
       submitBot: (e) => {
