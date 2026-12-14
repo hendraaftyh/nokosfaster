@@ -123,4 +123,27 @@ document.addEventListener("click",()=>{last=Date.now()});
 setTimeout(()=>{const i=document.getElementById("ci");if(i&&!i.dataset.b){i.dataset.b="1";i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();window.handleSendChat()}})}},500);
 if(auth){onAuthStateChanged(auth,async(u)=>{U=u;if(u){isA=u.email===CFG.AE;const d=await saveUserDoc(u);bal=d.balance||0;myApiKey=d.apiKey||"";refBal=d.refBalance||0;document.getElementById("snm").textContent=u.email.split("@")[0];document.getElementById("sem").textContent=u.email;document.getElementById("suid").textContent="ID: "+u.uid.slice(0,8);document.getElementById("sr").textContent=isA?"ADMIN":"USER";document.getElementById("sr").style.background=isA?"#F59E0B":"#10B981";document.getElementById("ha").textContent=u.email[0].toUpperCase();document.getElementById("sa").textContent=u.email[0].toUpperCase();document.getElementById("debug-auth").textContent="Auth: Login sebagai "+u.email;rSide();updS();updL(true);goTab("home")}else{isA=false;bal=0;myApiKey="";rSide();updL(false)}})}
 rHealth();rApps();rCou();rSer();rNom();rSide();rSewaApp();rSewaList();rInbox();setAuthTab("daftar");updL(false);
+// WORKER 5SIM ASLI
+const WORKER_URL = "https://nokosfaster-worker.hendraaftyh.workers.dev";
+async function beliNokosAsli(product){
+  try{
+    const res = await fetch(`${WORKER_URL}/buy?country=indonesia&product=${product||"whatsapp"}`);
+    const data = await res.json();
+    if(data.phone){
+      localStorage.setItem("order_id_5sim", data.id);
+      localStorage.setItem("phone_5sim", data.phone);
+      alert("DAPET NOMOR ASLI: " + data.phone + "\nID: " + data.id);
+      setTimeout(cekOTPAsli, 20000);
+    } else { alert("Gagal: " + JSON.stringify(data)); }
+  }catch(e){ alert("Error: " + e.message); }
+}
+async function cekOTPAsli(){
+  const id = localStorage.getItem("order_id_5sim");
+  if(!id) return alert("Belum ada order!");
+  const res = await fetch(`${WORKER_URL}/check?id=${id}`);
+  const data = await res.json();
+  alert("Nomor: " + localStorage.getItem("phone_5sim") + "\n" + JSON.stringify(data, null, 2));
+}
+window.beliNokosAsli = beliNokosAsli;
+window.cekOTPAsli = cekOTPAsli;  
 </script></body></html>
