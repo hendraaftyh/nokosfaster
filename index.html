@@ -162,4 +162,115 @@ window.buyServer = async function(id){
   if(elAb) elAb.innerHTML = `<div style="color:#fff"><b>${sApp?sApp.n:""} • ${s.n}</b><br><span style="font-size:18px;font-weight:900">${data.phone}</span><br><span style="color:#10B981">Menunggu OTP... ID: ${data.id}</span><br><button onclick="cekOTPAsli()" style="margin-top:8px;padding:10px;background:#10B981;color:#fff;border:none;border-radius:8px;font-weight:bold">CEK OTP</button></div>`;
   if(typeof goTab === "function") goTab("home");
 };
+// === NOKOSFASTER FLOW BARU - ALA NOKOSILAT TAPI BEDA ===
+function nfBuildOrderPage(){
+  const old = document.getElementById("nf-order-page");
+  if(old) old.remove();
+  const div = document.createElement("div");
+  div.id = "nf-order-page";
+  div.style = "padding:16px;max-width:480px;margin:0 auto;color:#fff";
+  div.innerHTML = `
+    <h2 style="font-size:22px;font-weight:900">Pesan Nomor OTP ⚡</h2>
+    <p style="color:#9ca3af;font-size:13px">Pilih server, negara, layanan, terus konfirmasi. Nomor + OTP muncul otomatis.</p>
+
+    <label style="font-size:13px;color:#9ca3af">Pilih Server</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px">
+      ${[1,2,3,4].map(n=>`<button onclick="nfSetServer(${n},this)" class="nf-srv" style="padding:12px;border-radius:14px;border:1px solid #1f2937;background:#111827;color:#fff;text-align:left"><b>Server ${n}</b><br><span style="font-size:11px;color:#10B981">${n==1?'Paling Ekonomis':n==2?'Hemat & Cepat':n==3?'Akun Premium':'Termurah'}</span></button>`).join("")}
+    </div>
+
+    <label style="font-size:13px;color:#9ca3af">Negara</label>
+    <select id="nf-negara" onchange="nfRenderList()" style="width:100%;padding:12px;border-radius:12px;background:#111827;color:#fff;border:1px solid #1f2937;margin:8px 0 14px">
+      <option value="indonesia">🇮🇩 Indonesia</option>
+      <option value="malaysia">🇲🇾 Malaysia</option>
+      <option value="singapore">🇸🇬 Singapore</option>
+      <option value="philippines">🇵🇭 Philippines</option>
+      <option value="thailand">🇹🇭 Thailand</option>
+      <option value="vietnam">🇻🇳 Vietnam</option>
+    </select>
+
+    <label style="font-size:13px;color:#9ca3af">Layanan - Cari Aplikasi</label>
+    <input id="nf-cari" oninput="nfRenderList()" placeholder="🔍 Cari aplikasi... WhatsApp, Telegram..." style="width:100%;padding:12px;border-radius:12px;background:#111827;color:#fff;border:1px solid #1f2937;margin:8px 0 8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      ${["whatsapp","telegram","shopee","tiktok","instagram","facebook"].map(a=>`<button onclick="document.getElementById('nf-cari').value='${a}';nfRenderList()" style="padding:8px 12px;border-radius:999px;background:#0f172a;border:1px solid #1f2937;color:#fff;font-size:12px">${a}</button>`).join("")}
+    </div>
+
+    <label style="font-size:13px;color:#9ca3af">Operator</label>
+    <select id="nf-operator" style="width:100%;padding:12px;border-radius:12px;background:#111827;color:#fff;border:1px solid #1f2937;margin:8px 0 14px">
+      <option>Operator apa saja</option><option>Telkomsel</option><option>AXIS / XL</option><option>Indosat Ooredoo</option><option>Three</option>
+    </select>
+
+    <div id="nf-list"></div>
+    <div id="nf-ringkasan"></div>
+    <div id="nf-aktif"></div>
+  `;
+  // Taruh di atas, sebelum footer, atau ganti tab home
+  document.body.prepend(div);
+  window._nfServer = 1;
+  nfRenderList();
+}
+function nfSetServer(n, el){
+  window._nfServer = n;
+  document.querySelectorAll(".nf-srv").forEach(b=>b.style.border="1px solid #1f2937");
+  if(el) el.style.border="2px solid #10B981";
+  nfRenderList();
+}
+function nfRenderList(){
+  const q = (document.getElementById("nf-cari")?.value||"whatsapp").toLowerCase();
+  const negara = document.getElementById("nf-negara")?.value||"indonesia";
+  const apps = [
+    {name:"whatsapp", harga:3300, stok:8090},
+    {name:"telegram", harga:2100, stok:5240},
+    {name:"shopee", harga:2800, stok:3120},
+    {name:"tiktok", harga:2900, stok:4180},
+    {name:"instagram", harga:2600, stok:2950},
+    {name:"facebook", harga:2400, stok:3610},
+  ].filter(a=>a.name.includes(q) || q==="");
+  const list = document.getElementById("nf-list"); if(!list) return;
+  list.innerHTML = `<b style="font-size:14px">Pilih Produk - ${negara.toUpperCase()}</b>` + apps.map(a=>`
+    <div onclick="nfPilih('${a.name}',${a.harga},${a.stok})" style="background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center">
+      <div><b style="text-transform:capitalize">${a.name} - ${negara}</b><br><span style="font-size:12px;color:#9ca3af">Stok ${a.stok.toLocaleString("id-ID")}</span></div>
+      <b style="color:#10B981">Rp ${a.harga.toLocaleString("id-ID")}</b>
+    </div>`).join("") || `<p style="color:#9ca3af">Gak ketemu, coba kata lain</p>`;
+}
+function nfPilih(nama, harga, stok){
+  window._nfPilih = {nama, harga, stok};
+  const r = document.getElementById("nf-ringkasan"); if(!r) return;
+  r.innerHTML = `
+    <div style="background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-top:10px">
+      <b>Ringkasan Pesanan</b>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#d1d5db"><span>Server</span><b>Server ${window._nfServer||1}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#d1d5db"><span>Layanan</span><b>${nama}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#d1d5db"><span>Produk</span><b>${nama} - ${document.getElementById("nf-negara")?.value}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#d1d5db"><span>Harga</span><b>Rp ${harga.toLocaleString("id-ID")}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#d1d5db"><span>Saldo Anda</span><b>Rp ${(typeof bal!=="undefined"?bal:0).toLocaleString("id-ID")}</b></div>
+      <button onclick="nfKonfirmasi()" style="width:100%;margin-top:14px;padding:14px;background:#10B981;color:#000;border:none;border-radius:12px;font-weight:900;font-size:15px">🛒 Konfirmasi Pesanan</button>
+      <div style="background:#022c22;border-radius:10px;padding:10px;margin-top:10px;font-size:12px;color:#a7f3d0">✅ Jaminan Saldo Aman - Saldo balik 100% kalo SMS gak masuk sampe waktu habis</div>
+    </div>`;
+  r.scrollIntoView({behavior:"smooth"});
+}
+async function nfKonfirmasi(){
+  const p = window._nfPilih; if(!p) return;
+  // Pake fungsi beli asli yang udah ada, tapi tanpa popup
+  const data = await beliNokosAsli(p.nama);
+  if(!data) return;
+  const aktif = document.getElementById("nf-aktif");
+  if(aktif){
+    aktif.innerHTML = `
+      <div style="background:#0f172a;border:1px solid #10B981;border-radius:18px;padding:16px;margin-top:16px">
+        <div style="display:flex;justify-content:space-between"><b>PESANAN AKTIF (1)</b><span style="background:#022c22;color:#10B981;padding:4px 10px;border-radius:999px;font-size:11px">● OTP MASUK</span></div>
+        <div style="color:#9ca3af;font-size:12px;margin-top:12px">Nomor virtual</div>
+        <div style="font-size:26px;font-weight:900">${data.phone}</div>
+        <div style="display:flex;gap:10px;margin:10px 0"><button onclick="nfCopy('${data.phone}')" style="flex:1;padding:10px;background:#1f2937;color:#fff;border:none;border-radius:10px">📋 Salin +62</button><button onclick="nfCopy('0'+'${data.phone}'.slice(3))" style="flex:1;padding:10px;background:#1f2937;color:#fff;border:none;border-radius:10px">📋 Salin 08xx</button></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin:10px 0"><span>NOMOR</span><span>TUNGGU</span><span>OTP</span><span>SELESAI</span></div>
+        <div style="height:6px;background:#1f2937;border-radius:999px;overflow:hidden"><div style="height:100%;width:50%;background:#10B981"></div></div>
+        <div id="nf-otp-box" style="background:#022c22;border:1px dashed #10B981;border-radius:14px;padding:14px;text-align:center;margin-top:14px"><div style="width:24px;height:24px;border:3px solid #134e4a;border-top-color:#10B981;border-radius:50%;margin:0 auto 6px;animation:spin .8s linear infinite"></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style><span style="color:#a7f3d0;font-size:13px">Menunggu OTP... bakal muncul otomatis</span></div>
+        <div style="display:flex;gap:10px;margin-top:14px"><button onclick="nfBatal()" style="flex:1;padding:12px;background:#1f2937;color:#fff;border:none;border-radius:12px">✕ Batalkan</button><button onclick="nfClose();nfSelesai()" style="flex:1;padding:12px;background:#10B981;color:#000;border:none;border-radius:12px;font-weight:900">✓ Selesai</button></div>
+        <div onclick="cekOTPAsliSilent()" style="text-align:center;margin-top:12px;color:#9ca3af;font-size:13px;cursor:pointer">↻ Segarkan status</div>
+      </div>`;
+  }
+}
+function nfSelesai(){ alert("Makasih! Jangan lupa kasih review ya bos!"); }
+window.nfBuildOrderPage=nfBuildOrderPage; window.nfSetServer=nfSetServer; window.nfRenderList=nfRenderList; window.nfPilih=nfPilih; window.nfKonfirmasi=nfKonfirmasi; window.nfSelesai=nfSelesai;
+// Jalanin otomatis pas web kebuka
+setTimeout(nfBuildOrderPage, 500);
 </script></body></html>
